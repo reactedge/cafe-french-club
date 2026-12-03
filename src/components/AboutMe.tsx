@@ -25,8 +25,8 @@ export default function AboutMe() {
                         alt="Your French Together tutor"
                         width={800}
                         height={800}
-                        className="h-auto w-full max-w-sm
-                                   rounded-xl"
+                        sizes="(max-width: 767px) 384px, 200px"
+                        className="h-auto w-full max-w-sm rounded-xl"
                     />
 
                     <div className="space-y-5">
