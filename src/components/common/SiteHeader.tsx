@@ -1,0 +1,26 @@
+import Usp from "@/components/reactedge/Usp";
+import Megamenu from "@/components/reactedge/Megamenu";
+import Image from "next/image";
+import Link from "next/link";
+
+export default function SiteHeader() {
+    return (
+        <header className="w-full max-w-7xl mx-auto">
+            <Usp />
+            <section className="flex min-h-20 items-center justify-between gap-6 border-b bg-card px-6">
+                <Link href="/" aria-label="French Together — Home">
+                    <Image
+                        src="/frenchtutor.svg"
+                        alt="French Together — Learn. Speak. Connect."
+                        width={240}
+                        height={85}
+                        className="h-auto w-[200px]"
+                        priority
+                    />
+                </Link>
+
+                <Megamenu />
+            </section>
+        </header >
+    );
+}
