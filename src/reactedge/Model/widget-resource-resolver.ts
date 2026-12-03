@@ -1,6 +1,6 @@
-import {AssetsReader} from "@/reactedge/Model/RegistryReader/AssetsReader";
-import {WidgetSourceFileReader} from "@/reactedge/Model/WidgetSourceFileReader";
-import {WidgetSourceFileWriter} from "@/reactedge/Model/RegistryReader/WidgetSourceFileWriter";
+import { AssetsReader } from "@/reactedge/Model/RegistryReader/AssetsReader";
+import { WidgetSourceFileReader } from "@/reactedge/Model/WidgetSourceFileReader";
+import { WidgetSourceFileWriter } from "@/reactedge/Model/RegistryReader/WidgetSourceFileWriter";
 
 export interface WidgetResources {
     html: string;
@@ -21,8 +21,8 @@ export class WidgetResourceResolver {
         );
     }
 
-    async resolve(widget: string): Promise<WidgetResources> {
-        const artifact = await this.assetReader.getWidgetSSR(widget);
+    async resolve(widget: string, entity?: string): Promise<WidgetResources> {
+        const artifact = await this.assetReader.getWidgetSSR(widget, entity);
         const manifest = await this.assetReader.getWidgetManifest(widget);
 
         const css = manifest.css

@@ -11,11 +11,11 @@ export default function SiteHeader() {
                 <Link href="/" aria-label="French Together — Home">
                     <Image
                         src="/frenchtutor.svg"
-                        alt="French Together — Learn. Speak. Connect."
+                        alt="Café French Club — Learn. Speak. Connect."
                         width={240}
                         height={85}
                         className="h-auto w-[200px]"
-                        priority
+                        loading="eager"
                     />
                 </Link>
 

@@ -22,7 +22,7 @@ export interface CmsBlockRuntimeConfig {
 }
 
 export class RuntimeConfigBuilder {
-    build(): ReactEdgeRuntimeConfig {
+    build(pathname: string): ReactEdgeRuntimeConfig {
         return {
             integrations: {
                 magentoGraphql: {
@@ -35,12 +35,12 @@ export class RuntimeConfigBuilder {
             context: {
                 storeCode: "default",
                 sku: "WJ12",
-                category: "tops-men"
+                category: "top-mens"
             }
         };
     }
 
-    buildCmsBlock(): CmsBlockRuntimeConfig {
+    buildCmsBlock(pathname: string): CmsBlockRuntimeConfig {
         // The widget runs in the browser. Its API must therefore be the
         // browser-facing Next.js route; the route owns the private service URL.
         const origin = typeof window === "undefined"
@@ -55,7 +55,7 @@ export class RuntimeConfigBuilder {
             context: {
                 storeCode: "nextjs",
                 sku: "WJ12",
-                category: "tops-men"
+                category: "top-mens"
             }
         };
     }

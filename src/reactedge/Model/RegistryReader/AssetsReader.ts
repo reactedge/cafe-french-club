@@ -36,20 +36,41 @@ export class AssetsReader {
         }
     });
 
-    getWidgetSSR = cache(async (widgetInstanceName: string): Promise<WidgetSsrArtifact | undefined> => {
+    getWidgetSSR = cache(async (
+        widgetInstanceName: string,
+        entityId?: string
+    ): Promise<WidgetSsrArtifact | undefined> => {
+        const outputFileName = this.getOutputFileName(entityId);
+
         const ssrPath = path.join(
             process.cwd(),
-            `../reactedge/frenchtutor/ssr/${widgetInstanceName}/output.json`
+            "../reactedge/frenchtutor/ssr",
+            widgetInstanceName,
+            outputFileName
         );
 
         try {
             const content = await readFile(ssrPath, "utf8");
-            return JSON.parse(content)
+
+            return JSON.parse(content);
         } catch (error) {
             console.error("Error reading widget SSR", error);
+
             return undefined;
         }
     });
+
+    private getOutputFileName(entityId?: string): string {
+        if (!entityId || !this.isSafeFileIdentifier(entityId)) {
+            return "output.json";
+        }
+
+        return `output-${entityId}.json`;
+    }
+
+    private isSafeFileIdentifier(entityId: string): boolean {
+        return /^[a-zA-Z0-9_-]+$/.test(entityId);
+    }
 
     async readFileWidgetSourceContent(
         widgetName: string,

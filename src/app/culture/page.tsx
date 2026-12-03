@@ -2,6 +2,7 @@ import SiteHeader from "@/components/common/SiteHeader";
 import Main from "@/components/common/Main";
 import Intro from "@/components/Intro";
 import Culture from "@/components/Culture";
+import Faq from "@/components/faq/Faq";
 
 import type { Metadata } from "next";
 
@@ -21,6 +22,11 @@ export default function Home() {
       <Main>
         <Culture />
         <Intro />
+        <Faq
+          title="Beyond the French language"
+          description="Explore French traditions, everyday life and the cultural differences that make learning French so interesting."
+          entityId="culture"
+        />
       </Main>
     </>
   );

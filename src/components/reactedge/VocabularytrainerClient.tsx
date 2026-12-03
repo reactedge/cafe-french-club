@@ -18,8 +18,6 @@ export function VocabularytrainerClient({
     const manifest = useWidgetManifest("vocabularytrainer");
     const { runtime: runtimeConfig } = useReactEdgeRuntimeConfig();
 
-    console.log('VocabularytrainerClient', { manifest, runtimeConfig, bootstrap });
-
     const mounted = useRef(false);
 
     useEffect(() => {

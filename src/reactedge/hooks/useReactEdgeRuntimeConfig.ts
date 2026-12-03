@@ -1,6 +1,7 @@
 "use client";
 
 import { RuntimeConfigBuilder } from "@/reactedge/Model/RuntimeConfig/RuntimeConfigBuilder";
+import { usePathname } from "next/navigation";
 
 /**
  * Supplies an up-to-date, presentation-only identity snapshot to identity-aware
@@ -9,7 +10,8 @@ import { RuntimeConfigBuilder } from "@/reactedge/Model/RuntimeConfig/RuntimeCon
  * identityReady remains false until the initial session lookup completes.
  */
 export function useReactEdgeRuntimeConfig() {
-    const runtime = new RuntimeConfigBuilder().build();
+    const pathname = usePathname();
+    const runtime = new RuntimeConfigBuilder().build(pathname);
 
     return { runtime };
 }

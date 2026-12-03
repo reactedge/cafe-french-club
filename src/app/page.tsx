@@ -5,6 +5,7 @@ import AboutMe from "@/components/AboutMe";
 import LessonOffers from "@/components/LessonOffers";
 import Vocabularytrainer from "@/components/reactedge/Vocabularytrainer";
 import { Card, CardContent } from "@/components/ui/card";
+import Faq from "@/components/faq/Faq";
 
 export default function Home() {
   return (
@@ -22,6 +23,11 @@ export default function Home() {
           </Card>
         </div>
         <LessonOffers />
+        <Faq
+          title="A few questions before we meet?"
+          description="Discover Café French Club and a different way to learn French in Poole."
+          entityId="home"
+        />
       </Main>
     </>
   );
