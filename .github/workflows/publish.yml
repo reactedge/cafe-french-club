@@ -16,7 +16,7 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
-    environment: production
+    environment: reactedge
 
     env:
       SSH_HOST: ${{ secrets.WIDGET_SSH_HOST }}
