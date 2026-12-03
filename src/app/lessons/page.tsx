@@ -19,8 +19,8 @@ export default function Home() {
     <>
       <SiteHeader />
       <Main>
-        <Intro />
         <Lessons />
+        <Intro />
       </Main>
     </>
   );
