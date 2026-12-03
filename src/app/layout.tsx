@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Footer from "@/components/footer/Footer";
+import { getSiteUrl } from "@/lib/site-config";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://cafefrenchclub.co.uk"),
+  metadataBase: new URL(getSiteUrl()),
   title: {
     default: "French Lessons in Poole | Café French Club",
     template: "%s | Café French Club",
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
     title: "French Lessons in Poole | Café French Club",
     description:
       "Learn conversational French through games, puzzles and speaking practice.",
-    url: "https://cafefrenchclub.co.uk",
+    url: getSiteUrl(),
     locale: "en_GB",
     type: "website",
   },

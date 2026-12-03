@@ -1,0 +1,70 @@
+name: Publish Café French Club
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cafe-french-club-production
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: production
+
+    env:
+      SSH_HOST: ${{ secrets.WIDGET_SSH_HOST }}
+      SSH_USER: ${{ secrets.WIDGET_SSH_USER }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup SSH
+        env:
+          SSH_KEY: ${{ secrets.WIDGET_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+
+          if [ -z "$SSH_HOST" ]; then
+            echo "ERROR: WIDGET_SSH_HOST not set"
+            exit 1
+          fi
+
+          ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+
+      - name: Sync Next.js frontend
+        run: |
+          rsync -avz \
+            --delete \
+            --exclude ".git" \
+            --exclude ".github" \
+            --exclude ".env*" \
+            --exclude "node_modules" \
+            --exclude ".next" \
+            ./ \
+            "$SSH_USER@$SSH_HOST:/var/www/french-tutor/nextjs-frontend/"
+
+      - name: Install, build and restart
+        run: |
+          ssh "$SSH_USER@$SSH_HOST" << 'EOF'
+            set -e
+
+            cd /var/www/french-tutor/nextjs-frontend
+
+            pnpm install --frozen-lockfile
+            pnpm build
+
+            pm2 restart nextjs-frontend
+            pm2 save
+          EOF
