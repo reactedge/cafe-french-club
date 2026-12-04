@@ -52,7 +52,7 @@ jobs:
             --exclude ".env*" \
             --exclude "node_modules" \
             --exclude ".next" \
-            ./ \
+            nextjs-frontend/ \
             "$SSH_USER@$SSH_HOST:/var/www/french-tutor/nextjs-frontend/"
 
       - name: Install, build and restart
