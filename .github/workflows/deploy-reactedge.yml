@@ -2,11 +2,6 @@ name: Deploy ReactEdge workspace
 
 on:
   workflow_dispatch:
-    inputs:
-      release_tag:
-        description: GitHub Release tag containing reactedge.tar.gz
-        required: true
-        type: string
 
 permissions:
   contents: read
