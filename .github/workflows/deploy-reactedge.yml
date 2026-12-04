@@ -37,10 +37,5 @@ jobs:
       - name: Sync French Tutor
         run: |
           rsync -avz --no-owner --no-group \
-            --exclude='.git' \
-            --exclude='/.github/' \
-            --exclude='.env*' \
             --exclude='node_modules/' \
-            --exclude='.next/' \
-            --exclude='/reactedge/' \
-            ./ "$SSH_USER@$SSH_HOST:/var/www/french-tutor/"
+            ./ "$SSH_USER@$SSH_HOST:/var/www/french-tutor/reactedge/"
