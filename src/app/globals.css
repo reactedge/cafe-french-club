@@ -242,7 +242,7 @@ h2 {
   animation-timing-function: linear;
 }
 
-@media (max-width: 768px) {
+@media (min-width: 768px) {
   .reactedge-megamenu .menu-toggle {
     display: none;
   }
