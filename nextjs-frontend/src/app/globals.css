@@ -172,6 +172,8 @@ h2 {
   --usp-arrow-bg: var(--accent); */
 
   --vt-primary: var(--primary);
+  --vt-primary-header: var(--text-5xl);
+  --vt-primary-margin: var(--text-3xl);
   --vt-primary-foreground: var(--primary-foreground);
   --vt-accent: var(--accent)
 }

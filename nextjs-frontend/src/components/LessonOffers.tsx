@@ -39,7 +39,7 @@ export default function LessonOffers() {
 
                         <p>
                             <strong className="text-3xl text-primary">
-                                £20
+                                Launch Price: £20
                             </strong>{" "}
                             / hour
                         </p>
@@ -77,7 +77,7 @@ export default function LessonOffers() {
 
                         <p>
                             <strong className="text-3xl text-accent">
-                                £5
+                                Launch Price: £5
                             </strong>{" "}
                             / hour per person
                         </p>
