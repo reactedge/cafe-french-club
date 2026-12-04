@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { Widget as UspWidget } from "@reactedge/widget-usp";
 import { useWidgetManifest } from "@/reactedge/hooks/useWidgetManifest";
+import { isWidgetMountDisabled } from "@/reactedge/isWidgetMountDisabled";
 
 type Props = {
     ssrHtml: string;
@@ -19,7 +20,7 @@ export function UspClient({
     useEffect(() => {
         if (
             !widgetRef.current ||
-            !manifest?.contract
+            !manifest?.contract || isWidgetMountDisabled()
         ) {
             return;
         }

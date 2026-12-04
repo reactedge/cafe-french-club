@@ -241,3 +241,15 @@ h2 {
   animation-duration: 1s;
   animation-timing-function: linear;
 }
+
+@media (max-width: 768px) {
+  .reactedge-megamenu .menu-toggle {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .reactedge-megamenu .ssr-content {
+    display: none;
+  }
+}

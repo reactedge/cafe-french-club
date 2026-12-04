@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { Widget as VocabularytrainerWidget } from "@reactedge/widget-vocabularytrainer";
 import { useWidgetManifest } from "@/reactedge/hooks/useWidgetManifest";
 import { useReactEdgeRuntimeConfig } from "@/reactedge/hooks/useReactEdgeRuntimeConfig";
+import { isWidgetMountDisabled } from "@/reactedge/isWidgetMountDisabled";
 
 type Props = {
     ssrHtml: string;
@@ -23,7 +24,7 @@ export function VocabularytrainerClient({
     useEffect(() => {
         if (
             mounted.current || !widgetRef.current ||
-            !manifest?.contract
+            !manifest?.contract || isWidgetMountDisabled()
         ) {
             return;
         }

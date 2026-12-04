@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { Widget as CategoryfaqWidget } from "@reactedge/widget-categoryfaq";
 import { useWidgetManifest } from "@/reactedge/hooks/useWidgetManifest";
 import { useReactEdgeRuntimeConfig } from "@/reactedge/hooks/useReactEdgeRuntimeConfig";
+import { isWidgetMountDisabled } from "@/reactedge/isWidgetMountDisabled";
 
 type Props = {
     ssrHtml: string;
@@ -23,7 +24,7 @@ export function CategoryfaqClient({
     useEffect(() => {
         if (
             mounted.current || !widgetRef.current ||
-            !manifest?.contract
+            !manifest?.contract || isWidgetMountDisabled()
         ) {
             return;
         }

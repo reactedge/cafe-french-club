@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { Widget as MegamenuWidget } from "@reactedge/widget-megamenu";
 import { useWidgetManifest } from "@/reactedge/hooks/useWidgetManifest";
+import { isWidgetMountDisabled } from "@/reactedge/isWidgetMountDisabled";
 
 type Props = {
     ssrHtml: string;
@@ -19,7 +20,7 @@ export function MegamenuClient({
     useEffect(() => {
         if (
             !widgetRef.current ||
-            !manifest?.contract
+            !manifest?.contract || isWidgetMountDisabled()
         ) {
             return;
         }
