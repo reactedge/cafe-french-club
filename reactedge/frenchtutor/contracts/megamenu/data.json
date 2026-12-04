@@ -1,0 +1,30 @@
+[
+    {
+        "id": "1",
+        "label": "Home",
+        "url": "/",
+        "image": null,
+        "children": []
+    },
+    {
+        "id": "2",
+        "label": "Lessons",
+        "url": "/lessons",
+        "image": null,
+        "children": []
+    },
+    {
+        "id": "3",
+        "label": "French Culture",
+        "url": "/culture",
+        "image": null,
+        "children": []
+    },
+    {
+        "id": "4",
+        "label": "Contact",
+        "url": "/contact",
+        "image": null,
+        "children": []
+    }
+]

@@ -1,0 +1,30 @@
+{
+  "id": "usp",
+  "widget": "usp",
+  "src": "widget-usp@3.0.0.iife.js",
+  "css": "widget-usp.css",
+  "ssr": {
+    "css": ".reactedge-usp.usp-panel{background:var(--usp-bg);width:100%;color:var(--usp-color);position:relative;overflow:hidden}.reactedge-usp .usp-list{width:100%;margin:0;padding:0;list-style:none;transition:transform .3s;display:flex}@media (prefers-reduced-motion:reduce){.reactedge-usp .usp-list{transition:none}}.reactedge-usp .usp-item{flex:0 0 100%;justify-content:center;align-items:center;width:100%;min-height:45px;display:flex}.reactedge-usp .usp-item__heading{margin:0;padding-inline-end:1rem}.reactedge-usp .usp-item__text{margin:0;line-height:1.5rem}.reactedge-usp .usp-arrow{appearance:none;background:var(--usp-arrow-bg);width:28px;height:28px;color:var(--usp-arrow-color);cursor:pointer;border:none;border-radius:9999px;justify-content:center;align-items:center;padding:.5rem;line-height:1;transition:all .2s;display:flex;position:absolute;top:50%;transform:translateY(-50%)}.reactedge-usp .usp-arrow--previous{inset-inline-start:0}.reactedge-usp .usp-arrow--next{inset-inline-end:0}.reactedge-usp.usp-panel.light{--usp-bg:#f8fafc;--usp-color:#1e3a8a;--usp-arrow-bg:#e5e7eb;--usp-arrow-color:#374151}.reactedge-usp.usp-panel.dark{--usp-bg:#1f2937;--usp-color:#e5e7eb;--usp-arrow-bg:#374151;--usp-arrow-color:#f9fafb}.reactedge-usp.usp-panel.promo{--usp-bg:linear-gradient(60deg, #c2410c, #b45309);--usp-color:#fff;--usp-arrow-bg:#0003;--usp-arrow-color:#fff}\n/*$vite$:1*/",
+    "strategy": "static"
+  },
+  "contract": {
+    "data": {
+      "slides": [
+        {
+          "text": "Practise French with a native speaker"
+        },
+        {
+          "text": "Learn through games and conversations"
+        },
+        {
+          "text": "Discover 10 new words every day"
+        }
+      ]
+    },
+    "settings": {
+      "timer": 5000,
+      "theme": "light"
+    }
+  },
+  "contractFile": "default.json"
+}

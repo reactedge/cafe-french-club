@@ -1,0 +1,30 @@
+[
+    {
+        "question": "How much do French lessons cost?",
+        "answer": "Small group lessons cost £5 per person per hour. Private one-to-one lessons cost £20 per hour."
+    },
+    {
+        "question": "How many people attend a group lesson?",
+        "answer": "Group lessons have a maximum of five participants, allowing everyone to take an active part in the conversation."
+    },
+    {
+        "question": "Do I need to commit to a course?",
+        "answer": "No. You can book individual sessions without making a long-term commitment."
+    },
+    {
+        "question": "What activities are included in French lessons?",
+        "answer": "Lessons include games, puzzles, stories, everyday conversations, vocabulary practice and pronunciation exercises."
+    },
+    {
+        "question": "Are lessons taught by a native French speaker?",
+        "answer": "Yes. Your tutor is a native French speaker who helps you develop natural pronunciation and conversational skills."
+    },
+    {
+        "question": "What if I make mistakes when speaking French?",
+        "answer": "Making mistakes is a natural part of learning. Lessons provide a relaxed environment where you can experiment with the language and gradually build confidence."
+    },
+    {
+        "question": "Can I choose between group and private lessons?",
+        "answer": "Yes. You can choose small group lessons for social interaction or private lessons for more personalised practice."
+    }
+]

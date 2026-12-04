@@ -1,3 +1,0 @@
-[submodule "vocabulary-api"]
-	path = vocabulary-api
-	url = https://github.com/reactedge/api-vocabularytrainer.git

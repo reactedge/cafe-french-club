@@ -1,0 +1,20 @@
+{
+    "entries": [
+        {
+            "key": "home",
+            "dataFile": "categories/home.json"
+        },
+        {
+            "key": "lessons",
+            "dataFile": "categories/lessons.json"
+        },
+        {
+            "key": "culture",
+            "dataFile": "categories/culture.json"
+        },
+        {
+            "key": "contact",
+            "dataFile": "categories/contact.json"
+        }
+    ]
+}

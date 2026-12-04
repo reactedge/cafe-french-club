@@ -1,0 +1,26 @@
+{
+  "id": "vocabularytrainer",
+  "widget": "vocabularytrainer",
+  "src": "widget-vocabularytrainer@0.0.3.iife.js",
+  "css": "widget-vocabularytrainer.css",
+  "ssr": {
+    "css": null,
+    "strategy": "static"
+  },
+  "contract": {
+    "data": {
+      "title": "Let's do %cardsPerGame% words a day!",
+      "description": "Can you find the French translation before the card turns over? Don't worry if you get it wrong — we're here to learn together!"
+    },
+    "game": {
+      "cardsPerGame": 10,
+      "revealAfterSeconds": 8
+    },
+    "integration": {
+      "requires": [
+        "vocabularytrainerApi"
+      ]
+    }
+  },
+  "contractFile": "default.json"
+}

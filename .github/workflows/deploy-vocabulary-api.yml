@@ -20,10 +20,8 @@ jobs:
       SSH_USER: ${{ secrets.WIDGET_SSH_USER }}
 
     steps:
-      - name: Check out site and pinned API
+      - name: Checkout
         uses: actions/checkout@v4
-        with:
-          submodules: true
 
       - name: Set up Node
         uses: actions/setup-node@v4
