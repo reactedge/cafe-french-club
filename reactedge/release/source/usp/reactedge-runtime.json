@@ -1,13 +1,15 @@
 {
   "integrations": {
     "magentoGraphql": {
-      "api": "http://localhost:3000/graphql"
+      "api": "http://localhost:3001/graphql"
     },
     "intentApi": {
       "baseUrl": "http://localhost:8000"
     }
   },
   "context": {
-    "storeCode": "frenchtutor"
+    "storeCode": "frenchtutor",
+    "sku": "WJ12",
+    "category": "tops-men"
   }
 }
