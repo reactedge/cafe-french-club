@@ -14,7 +14,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  deploy-vocabulary-api:
+    uses: ./.github/workflows/deploy-vocabulary-api.yml
+    secrets: inherit
+
+  sync-reactedge:
+    needs: deploy-vocabulary-api
+    uses: ./.github/workflows/deploy-reactedge.yml
+    secrets: inherit
+
   release:
+    needs: sync-reactedge
     runs-on: ubuntu-latest
     environment: reactedge
 

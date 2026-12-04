@@ -1,14 +1,10 @@
 name: Sync French Tutor ReactEdge Artifacts
 
 on:
-  workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
-
-concurrency:
-  group: cafe-french-club-production
-  cancel-in-progress: false
 
 jobs:
   sync:
