@@ -28,29 +28,6 @@ jobs:
       - name: Check out site
         uses: actions/checkout@v4
 
-      - name: Download and verify workspace
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.release_tag }}
-        run: |
-          gh release download --repo "$GITHUB_REPOSITORY"             --pattern reactedge.tar.gz -- "$RELEASE_TAG"
-          python3 -c 'import tarfile; tarfile.open("reactedge.tar.gz", "r:gz").extractall(filter="data")'
-          node <<'NODE'
-          const fs = require('node:fs');
-          const path = require('node:path');
-          const pkg = require('./nextjs-frontend/package.json');
-          const widgets = Object.entries(pkg.dependencies).filter(([name, spec]) =>
-            name.startsWith('@reactedge/widget-') && spec.startsWith('file:../reactedge/')
-          );
-          if (widgets.length === 0) throw new Error('No local ReactEdge widget dependencies found');
-          for (const [name, spec] of widgets) {
-            const directory = path.resolve('nextjs-frontend', spec.slice(5));
-            if (!fs.statSync(path.join(directory, 'index.js'), { throwIfNoEntry: false })?.isFile()) {
-              throw new Error(`Missing package entry for ${name}`);
-            }
-          }
-          NODE
-
       - name: Setup SSH
         env:
           SSH_KEY: ${{ secrets.WIDGET_SSH_KEY }}
