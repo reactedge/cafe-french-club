@@ -1,4 +1,4 @@
-name: Deploy ReactEdge workspace
+name: Sync French Tutor
 
 on:
   workflow_dispatch:
@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release:
+  sync:
     runs-on: ubuntu-latest
     environment: reactedge
 
@@ -20,30 +20,27 @@ jobs:
       SSH_USER: ${{ secrets.WIDGET_SSH_USER }}
 
     steps:
-      - name: Check out site
+      - name: Checkout
         uses: actions/checkout@v4
+        with:
+          submodules: true
 
       - name: Setup SSH
         env:
           SSH_KEY: ${{ secrets.WIDGET_SSH_KEY }}
         run: |
-          mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
-
+          install -d -m 700 ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-
-          if [ -z "$SSH_HOST" ]; then
-            echo "ERROR: WIDGET_SSH_HOST not set"
-            exit 1
-          fi
-
           ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
 
-      - name: Sync ReactEdge workspace
+      - name: Sync French Tutor
         run: |
           rsync -avz --no-owner --no-group \
-            --exclude '.env*' \
-            --exclude '.git' \
-            --exclude 'node_modules' \
-            reactedge/ $SSH_USER@$SSH_HOST:/var/www/french-tutor/reactedge/
+            --exclude='.git' \
+            --exclude='/.github/' \
+            --exclude='.env*' \
+            --exclude='node_modules/' \
+            --exclude='.next/' \
+            --exclude='/reactedge/' \
+            ./ "$SSH_USER@$SSH_HOST:/var/www/french-tutor/"
