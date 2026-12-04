@@ -1,0 +1,79 @@
+name: Deploy Vocabulary API
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cafe-french-club-production
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: reactedge
+
+    env:
+      SSH_HOST: ${{ secrets.WIDGET_SSH_HOST }}
+      SSH_USER: ${{ secrets.WIDGET_SSH_USER }}
+
+    steps:
+      - name: Check out site and pinned API
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validate Vocabulary API
+        working-directory: vocabulary-api
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+
+      - name: Setup SSH
+        env:
+          SSH_KEY: ${{ secrets.WIDGET_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+
+          if [ -z "$SSH_HOST" ]; then
+            echo "ERROR: WIDGET_SSH_HOST not set"
+            exit 1
+          fi
+
+          ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+
+      - name: Sync Vocabulary API
+        run: |
+          api_dir=$(ssh "$SSH_USER@$SSH_HOST"             'systemctl show vocabularytrainer.service --property=WorkingDirectory --value')
+          if [[ ! "$api_dir" =~ ^/[a-zA-Z0-9_./-]+$ || "$api_dir" == / ]]; then
+            echo "Vocabulary API service needs a valid WorkingDirectory" >&2
+            exit 1
+          fi
+
+          rsync -avz --no-owner --no-group             --exclude '/.git'             --exclude '/.env*'             --exclude '/node_modules/'             vocabulary-api/ "$SSH_USER@$SSH_HOST:$api_dir/"
+
+      - name: Install dependencies and restart Vocabulary API
+        run: |
+          ssh "$SSH_USER@$SSH_HOST" << 'REMOTE'
+            set -eu
+            cd "$(systemctl show vocabularytrainer.service --property=WorkingDirectory --value)"
+            npm ci --include=dev
+            sudo -n systemctl restart vocabularytrainer.service
+          REMOTE
+
+      - name: Check public Vocabulary API
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-all-errors             --max-time 10             'https://vocabulary.cafefrenchclub.co.uk/v2/words/random?level=beginner'             | jq -e '(.english | type == "string" and length > 0) and (.french | type == "string" and length > 0)'
