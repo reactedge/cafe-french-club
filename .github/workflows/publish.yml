@@ -62,7 +62,7 @@ jobs:
 
             cd /var/www/french-tutor/nextjs-frontend
 
-            pnpm install --frozen-lockfile
+            pnpm install --force --frozen-lockfile
             pnpm build
 
             pm2 restart nextjs-frontend

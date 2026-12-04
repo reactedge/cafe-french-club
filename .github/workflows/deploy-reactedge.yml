@@ -1,0 +1,73 @@
+name: Deploy ReactEdge workspace
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: GitHub Release tag containing reactedge.tar.gz
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cafe-french-club-production
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: reactedge
+
+    env:
+      SSH_HOST: ${{ secrets.WIDGET_SSH_HOST }}
+      SSH_USER: ${{ secrets.WIDGET_SSH_USER }}
+
+    steps:
+      - name: Check out site
+        uses: actions/checkout@v4
+
+      - name: Download and verify workspace
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          gh release download --repo "$GITHUB_REPOSITORY"             --pattern reactedge.tar.gz -- "$RELEASE_TAG"
+          python3 -c 'import tarfile; tarfile.open("reactedge.tar.gz", "r:gz").extractall(filter="data")'
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const pkg = require('./nextjs-frontend/package.json');
+          const widgets = Object.entries(pkg.dependencies).filter(([name, spec]) =>
+            name.startsWith('@reactedge/widget-') && spec.startsWith('file:../reactedge/')
+          );
+          if (widgets.length === 0) throw new Error('No local ReactEdge widget dependencies found');
+          for (const [name, spec] of widgets) {
+            const directory = path.resolve('nextjs-frontend', spec.slice(5));
+            if (!fs.statSync(path.join(directory, 'index.js'), { throwIfNoEntry: false })?.isFile()) {
+              throw new Error(`Missing package entry for ${name}`);
+            }
+          }
+          NODE
+
+      - name: Setup SSH
+        env:
+          SSH_KEY: ${{ secrets.WIDGET_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+
+          if [ -z "$SSH_HOST" ]; then
+            echo "ERROR: WIDGET_SSH_HOST not set"
+            exit 1
+          fi
+
+          ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+
+      - name: Sync ReactEdge workspace
+        run: |
+          rsync -avz --no-owner --no-group             --exclude '.env*'             --exclude '.git'             --exclude 'node_modules'             reactedge/ "$SSH_USER@$SSH_HOST:/var/www/french-tutor/reactedge/"
