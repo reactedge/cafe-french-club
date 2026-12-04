@@ -42,4 +42,8 @@ jobs:
 
       - name: Sync ReactEdge workspace
         run: |
-          rsync -avz --no-owner --no-group             --exclude '.env*'             --exclude '.git'             --exclude 'node_modules'             reactedge/ "$SSH_USER@$SSH_HOST:/var/www/french-tutor/reactedge/"
+          rsync -avz --no-owner --no-group \
+            --exclude '.env*' \
+            --exclude '.git' \
+            --exclude 'node_modules' \
+            reactedge/ $SSH_USER@$SSH_HOST:/var/www/french-tutor/reactedge/
