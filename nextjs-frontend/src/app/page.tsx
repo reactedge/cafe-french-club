@@ -2,6 +2,7 @@ import SiteHeader from "@/components/common/SiteHeader";
 import Main from "@/components/common/Main";
 import Intro from "@/components/Intro";
 import AboutMe from "@/components/AboutMe";
+import SeasonalOffers from "@/components/SeasonalOffers";
 import LessonOffers from "@/components/LessonOffers";
 import Vocabularytrainer from "@/components/reactedge/Vocabularytrainer";
 import { Card, CardContent } from "@/components/ui/card";
@@ -12,6 +13,7 @@ export default function Home() {
     <>
       <SiteHeader />
       <Main>
+        <SeasonalOffers />
         <Intro />
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <AboutMe />

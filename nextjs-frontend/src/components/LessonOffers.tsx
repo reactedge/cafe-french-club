@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { UserRound, UsersRound } from "lucide-react";
 import Link from "next/link";
 
-export default function LessonOffers() {
+export default function Offers() {
     return (
         <section
             aria-labelledby="lesson-offers-title"
