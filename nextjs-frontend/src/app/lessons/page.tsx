@@ -6,9 +6,9 @@ import type { Metadata } from "next";
 import Faq from "@/components/faq/Faq";
 
 export const metadata: Metadata = {
-  title: "Conversational French Classes in Poole",
+  title: "French Lessons in Poole | Groups & One-to-One",
   description:
-    "Learn French with a native French tutor in Poole. Enjoy conversation, games and pronunciation practice. Group classes £5, private lessons £20 per hour.",
+    "Learn French in Poole with a native tutor, from beginner to advanced. Try a free vocabulary challenge and explore small-group and one-to-one lessons.",
   alternates: {
     canonical: "/lessons",
   },

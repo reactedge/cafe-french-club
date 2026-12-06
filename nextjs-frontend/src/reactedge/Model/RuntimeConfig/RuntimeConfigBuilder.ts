@@ -2,6 +2,7 @@ export interface ReactEdgeRuntimeConfig {
     readonly integrations: {
         readonly magentoGraphql: { readonly api: string };
         readonly vocabularytrainerApi: { readonly baseUrl: string };
+        readonly cloudflare: { readonly siteKey: string };
     };
     readonly context: {
         readonly storeCode: string;
@@ -30,7 +31,10 @@ export class RuntimeConfigBuilder {
                 },
                 vocabularytrainerApi: {
                     baseUrl: String(process.env.NEXT_PUBLIC_VOCABULARY_URL)
-                }
+                },
+                cloudflare: {
+                    siteKey: String(process.env.NEXT_PUBLIC_CLOUDFLARE_KEY)
+                },
             },
             context: {
                 storeCode: "default",

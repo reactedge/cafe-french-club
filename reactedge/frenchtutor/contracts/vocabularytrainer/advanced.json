@@ -1,0 +1,12 @@
+{
+  "game": {
+    "cardsPerGame": 10,
+    "revealAfterSeconds": 8,
+    "version": "v4"
+  },
+  "integration": {
+    "requires": [
+      "vocabularytrainerApi"
+    ]
+  }
+}

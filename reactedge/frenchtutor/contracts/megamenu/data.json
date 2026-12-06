@@ -1,29 +1,58 @@
 [
     {
-        "id": "1",
-        "label": "Home",
-        "url": "/",
-        "image": null,
-        "children": []
-    },
-    {
         "id": "2",
-        "label": "Lessons",
+        "label": "French Lessons",
         "url": "/lessons",
         "image": null,
-        "children": []
+        "children": [
+            {
+                "id": "5",
+                "label": "Beginner French",
+                "url": "http://localhost:3000/lessons#beginner",
+                "image": null,
+                "children": []
+            },
+            {
+                "id": "6",
+                "label": "Intermediate French",
+                "url": "http://localhost:3000/lessons#intermediate",
+                "image": null,
+                "children": []
+            },
+            {
+                "id": "7",
+                "label": "Advanced lessons",
+                "url": "http://localhost:3000/lessons#advanced",
+                "image": null,
+                "children": []
+            },
+            {
+                "id": "7",
+                "label": "One-to-one lessons",
+                "url": "http://localhost:3000/lessons#one-to-one",
+                "image": null,
+                "children": []
+            }
+        ]
     },
     {
         "id": "3",
         "label": "French Culture",
-        "url": "/culture",
+        "url": "http://localhost:3000/culture",
         "image": null,
         "children": []
     },
     {
         "id": "4",
         "label": "Contact",
-        "url": "/contact",
+        "url": "http://localhost:3000/contact",
+        "image": null,
+        "children": []
+    },
+    {
+        "id": "8",
+        "label": "Teach with us",
+        "url": "http://localhost:3000/teach-with-us",
         "image": null,
         "children": []
     }
