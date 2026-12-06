@@ -1,0 +1,15 @@
+{
+  "data": {
+    "title": "Daily French Challenge",
+    "description": "Pick a level and see how many French translations you know before the cards turn over. Have fun, and tell us how you did on Facebook!"
+  },
+  "game": {
+    "cardsPerGame": 10,
+    "revealAfterSeconds": 8
+  },
+  "integration": {
+    "requires": [
+      "vocabularytrainerApi"
+    ]
+  }
+}

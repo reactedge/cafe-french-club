@@ -9,8 +9,8 @@
   },
   "contract": {
     "data": {
-      "title": "Let's do %cardsPerGame% words a day!",
-      "description": "Can you find the French translation before the card turns over? Don't worry if you get it wrong — we're here to learn together!"
+      "title": "Daily French Challenge",
+      "description": "Pick a level and see how many French translations you know before the cards turn over. Have fun, and tell us how you did on Facebook!"
     },
     "game": {
       "cardsPerGame": 10,
@@ -22,5 +22,5 @@
       ]
     }
   },
-  "contractFile": "default.json"
+  "contractFile": "random.json"
 }

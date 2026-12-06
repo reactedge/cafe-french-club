@@ -1,0 +1,49 @@
+{
+  "data": {
+    "title": "Contact us",
+    "intro": "Interested in French lessons? Ask about one-to-one tuition, small groups or available times.",
+    "endpoint": "/wp-json/contact/v1/send",
+    "categories": [
+      {
+        "value": "one-to-one",
+        "label": "One-to-one lessons"
+      },
+      {
+        "value": "group",
+        "label": "Small-group lessons"
+      },
+      {
+        "value": "availability",
+        "label": "Lesson availability"
+      },
+      {
+        "value": "general",
+        "label": "Something else"
+      }
+    ],
+    "fields": [
+      {
+        "name": "name",
+        "label": "Your name",
+        "required": true
+      },
+      {
+        "name": "email",
+        "label": "Email address",
+        "type": "email",
+        "required": true
+      },
+      {
+        "name": "message",
+        "label": "How can we help?",
+        "type": "textarea",
+        "required": true
+      }
+    ]
+  },
+  "integration": {
+    "requires": [
+      "cloudflare"
+    ]
+  }
+}

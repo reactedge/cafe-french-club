@@ -1,0 +1,23 @@
+{
+  "id": "vocabularyintermediatetrainer",
+  "widget": "vocabularytrainer",
+  "src": "widget-vocabularytrainer@0.0.3.iife.js",
+  "css": "widget-vocabularytrainer.css",
+  "ssr": {
+    "css": null,
+    "strategy": "static"
+  },
+  "contract": {
+    "game": {
+      "cardsPerGame": 10,
+      "revealAfterSeconds": 8,
+      "version": "v3"
+    },
+    "integration": {
+      "requires": [
+        "vocabularytrainerApi"
+      ]
+    }
+  },
+  "contractFile": "intermediate.json"
+}

@@ -7,16 +7,18 @@ import { useReactEdgeRuntimeConfig } from "@/reactedge/hooks/useReactEdgeRuntime
 import { isWidgetMountDisabled } from "@/reactedge/isWidgetMountDisabled";
 
 type Props = {
+    widgetInstance: string;
     ssrHtml: string;
     bootstrap?: unknown;
 };
 
 export function VocabularytrainerClient({
+    widgetInstance,
     ssrHtml,
     bootstrap,
 }: Props) {
     const widgetRef = useRef<HTMLDivElement>(null);
-    const manifest = useWidgetManifest("vocabularytrainer");
+    const manifest = useWidgetManifest(widgetInstance);
     const { runtime: runtimeConfig } = useReactEdgeRuntimeConfig();
 
     const mounted = useRef(false);

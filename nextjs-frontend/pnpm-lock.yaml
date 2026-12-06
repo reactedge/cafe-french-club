@@ -200,6 +200,9 @@ importers:
       '@reactedge/widget-categoryfaq':
         specifier: file:../reactedge/release/source/categoryfaq/
         version: categoryfaq@file:../reactedge/release/source/categoryfaq
+      '@reactedge/widget-contactus':
+        specifier: file:../reactedge/release/source/contactus
+        version: contactus@file:../reactedge/release/source/contactus
       '@reactedge/widget-megamenu':
         specifier: file:../reactedge/release/source/megamenu/
         version: megamenu@file:../reactedge/release/source/megamenu
@@ -1954,6 +1957,9 @@ packages:
   conf@10.2.0:
     resolution: {integrity: sha512-8fLl9F04EJqjSqH+QjITQfJF8BrOVaYr1jewVgSRAEWePfxT0sku4w2hrGQ60BC/TNLGQ2pgxNlTbWQmMPFvXg==}
     engines: {node: '>=12'}
+
+  contactus@file:../reactedge/release/source/contactus:
+    resolution: {directory: ../reactedge/release/source/contactus, type: directory}
 
   convert-source-map@2.0.0:
     resolution: {integrity: sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==}
@@ -5359,6 +5365,8 @@ snapshots:
       onetime: 5.1.2
       pkg-up: 3.1.0
       semver: 7.8.6
+
+  contactus@file:../reactedge/release/source/contactus: {}
 
   convert-source-map@2.0.0: {}
 

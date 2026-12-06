@@ -3980,12 +3980,13 @@ function Fs(e, t) {
 // src/bootstrap/config/ConfigSchema.ts
 var Is = Q({
 	data: Q({
-		title: wo(),
+		title: wo().optional(),
 		description: wo().optional()
-	}),
+	}).default({}),
 	game: Q({
 		cardsPerGame: Yo().int().positive(),
-		revealAfterSeconds: Yo().int().positive().nullable()
+		revealAfterSeconds: Yo().int().positive().nullable(),
+		version: wo().regex(/^v\d+$/).optional()
 	}),
 	integration: Q({ requires: rs(fs("vocabularytrainerApi")) })
 }).strict();
@@ -4010,7 +4011,10 @@ function Vs(e, t, n) {
 function Hs(e, t) {
 	return {
 		data: e.data,
-		game: e.game,
+		game: {
+			...e.game,
+			version: e.game.version
+		},
 		integrations: t.integrations
 	};
 }
@@ -4176,44 +4180,45 @@ function $s(e) {
 	};
 }
 // src/services/vocabulary/fetchWords.ts
-async function ec(e, t, n) {
-	let r = await fetch(`${e.replace(/\/$/, "")}/v2/words/random?level=${t}`, { signal: n });
-	if (!r.ok) throw Error(`Vocabulary service returned HTTP ${r.status}.`);
-	return $s(await r.json());
+async function ec(e, t, n, r) {
+	let i = n === void 0 ? `/v2/words/random?level=${t}` : `/words/random?version=${encodeURIComponent(n)}`, a = await fetch(`${e.replace(/\/$/, "")}${i}`, { signal: r });
+	if (!a.ok) throw Error(`Vocabulary service returned HTTP ${a.status}.`);
+	return $s(await a.json());
 }
 // src/hooks/infra/useVocabularyWords.ts
-function tc(e, n) {
-	let [a, o] = i(0), [s, c] = i(0), [l, u] = i({ kind: "loading" });
+function tc(e, n, a) {
+	let [o, s] = i(0), [c, l] = i(0), [u, d] = i({ kind: "loading" });
 	return r(() => {
-		if (n === null) return;
+		if (n === null && a === void 0) return;
 		let t = new AbortController();
-		return u({ kind: "loading" }), ec(e, n, t.signal).then((e) => {
-			t.signal.aborted || u({
+		return d({ kind: "loading" }), ec(e, n, a, t.signal).then((e) => {
+			t.signal.aborted || d({
 				kind: "ready",
 				word: e
 			});
 		}).catch(() => {
-			t.signal.aborted || u({ kind: "unavailable" });
+			t.signal.aborted || d({ kind: "unavailable" });
 		}), () => t.abort();
 	}, [
 		e,
-		s,
+		c,
 		n,
+		o,
 		a
 	]), {
-		state: l,
+		state: u,
 		loadNext: t(() => {
-			u({ kind: "loading" }), c(0), o((e) => e + 1);
+			d({ kind: "loading" }), l(0), s((e) => e + 1);
 		}, []),
 		retry: t(() => {
-			u({ kind: "loading" }), c((e) => e + 1);
+			d({ kind: "loading" }), l((e) => e + 1);
 		}, [])
 	};
 }
 // src/hooks/domain/useVocabularyTrainerController.ts
 function nc({ apiBaseUrl: e, game: t }) {
-	let [n, r] = i(null), a = tc(e, n), o = Qs(t.cardsPerGame, t.revealAfterSeconds, n !== null && a.state.kind === "ready", a.loadNext);
-	return n === null ? {
+	let [n, r] = i(null), a = tc(e, n, t.version), o = Qs(t.cardsPerGame, t.revealAfterSeconds, (n !== null || t.version !== void 0) && a.state.kind === "ready", a.loadNext);
+	return n === null && t.version === void 0 ? {
 		kind: "select-level",
 		onSelectLevel: (e) => {
 			o.start(), r(e);
@@ -4229,7 +4234,9 @@ function nc({ apiBaseUrl: e, game: t }) {
 		level: n,
 		correct: o.session.correct,
 		total: t.cardsPerGame,
-		onRestart: () => r(null)
+		onRestart: () => {
+			o.start(), r(null);
+		}
 	} : {
 		kind: "playing",
 		level: n,
@@ -4257,7 +4264,7 @@ function rc({ correct: e, level: t, total: n, onRestart: r }) {
 		"aria-live": "polite",
 		className: "vocabularytrainer-summary",
 		children: [
-			/* @__PURE__ */ s("h3", { children: [$[t], " achievement"] }),
+			/* @__PURE__ */ s("h3", { children: [t === null ? "Vocabulary" : $[t], " achievement"] }),
 			/* @__PURE__ */ s("p", {
 				className: "vocabularytrainer-summary__score",
 				children: [
@@ -4291,32 +4298,68 @@ function ac({ onSelectLevel: e }) {
 		})]
 	});
 }
+// src/components/WidgetVocabularyTrainer/TrainerHeader.tsx
+function oc({ title: e, description: t, className: n }) {
+	return e || t ? /* @__PURE__ */ s("header", {
+		className: n,
+		children: [e && /* @__PURE__ */ o("h2", { children: e }), t && /* @__PURE__ */ o("p", { children: t })]
+	}) : null;
+}
+// src/components/WidgetVocabularyTrainer/LoadingCard.tsx
+function sc({ title: e, description: t, message: n }) {
+	return /* @__PURE__ */ s(a, { children: [/* @__PURE__ */ o(oc, {
+		title: e,
+		description: t,
+		className: "vocabularytrainer-loading__header"
+	}), /* @__PURE__ */ s("p", {
+		className: "vocabularytrainer-loading__message",
+		role: "status",
+		children: [/* @__PURE__ */ o("svg", {
+			"aria-hidden": "true",
+			className: "vocabularytrainer-loading__spinner",
+			viewBox: "0 0 24 24",
+			children: /* @__PURE__ */ o("circle", {
+				cx: "12",
+				cy: "12",
+				r: "9",
+				fill: "none",
+				stroke: "currentColor",
+				strokeWidth: "2.5",
+				strokeLinecap: "round",
+				strokeDasharray: "42 15"
+			})
+		}), n]
+	})] });
+}
 // src/components/WidgetVocabularyTrainer/LoadingState.tsx
-function oc({ title: e, description: t, level: n }) {
-	return /* @__PURE__ */ s("section", {
-		"aria-live": "polite",
-		className: "vocabularytrainer-card vocabularytrainer-loading",
-		children: [/* @__PURE__ */ s("header", {
-			className: "vocabularytrainer-loading__header",
-			children: [/* @__PURE__ */ o("h2", { children: e }), t && /* @__PURE__ */ o("p", { children: t })]
-		}), /* @__PURE__ */ s("p", {
-			className: "vocabularytrainer-loading__message",
-			children: [
-				"Loading ",
-				$[n],
-				" words…"
-			]
-		})]
+function cc({ title: e, description: t, level: n }) {
+	return /* @__PURE__ */ o(sc, {
+		title: e,
+		description: t,
+		message: `Loading ${n === null ? "words" : $[n]}…`
+	});
+}
+// src/components/WidgetVocabularyTrainer/CardFrame.tsx
+function lc({ children: e, controls: t }) {
+	let n = t ? "button" : "section", r = t && {
+		type: "button",
+		"aria-label": t.revealed ? "Hide translation" : "Reveal translation",
+		"aria-pressed": t.revealed,
+		onClick: t.onFlip
+	};
+	return /* @__PURE__ */ o(n, {
+		className: "vocabularytrainer-card",
+		...r,
+		children: e
 	});
 }
 // src/components/WidgetVocabularyTrainer/Card.tsx
-function sc({ word: e, revealed: t, onFlip: n }) {
-	return /* @__PURE__ */ s("button", {
-		"aria-label": t ? "Hide translation" : "Reveal translation",
-		"aria-pressed": t,
-		className: "vocabularytrainer-card",
-		onClick: n,
-		type: "button",
+function uc({ word: e, revealed: t, onFlip: n }) {
+	return /* @__PURE__ */ s(lc, {
+		controls: {
+			revealed: t,
+			onFlip: n
+		},
 		children: [
 			/* @__PURE__ */ o("span", {
 				className: "vocabularytrainer-card__eyebrow",
@@ -4334,12 +4377,12 @@ function sc({ word: e, revealed: t, onFlip: n }) {
 	});
 }
 // src/components/WidgetVocabularyTrainer/GameProgress.tsx
-function cc({ level: e, current: t, total: n, correct: r, secondsLeft: i }) {
+function dc({ level: e, current: t, total: n, correct: r, secondsLeft: i }) {
 	return /* @__PURE__ */ s("section", {
 		"aria-label": "Game progress",
 		className: "vocabularytrainer-progress",
 		children: [
-			/* @__PURE__ */ o("p", { children: /* @__PURE__ */ o("strong", { children: $[e] }) }),
+			/* @__PURE__ */ o("p", { children: /* @__PURE__ */ o("strong", { children: e === null ? "Vocabulary" : $[e] }) }),
 			/* @__PURE__ */ s("p", { children: [
 				"Card ",
 				/* @__PURE__ */ o("strong", { children: t }),
@@ -4356,7 +4399,7 @@ function cc({ level: e, current: t, total: n, correct: r, secondsLeft: i }) {
 	});
 }
 // src/components/WidgetVocabularyTrainer/ResponseChoices.tsx
-function lc({ onKnown: e, onLearning: t }) {
+function fc({ onKnown: e, onLearning: t }) {
 	return /* @__PURE__ */ s("section", {
 		"aria-label": "How well did you know this word?",
 		className: "vocabularytrainer-choices",
@@ -4374,28 +4417,28 @@ function lc({ onKnown: e, onLearning: t }) {
 	});
 }
 // src/components/WidgetVocabularyTrainer/PlayingContent.tsx
-function uc({ screen: e }) {
+function pc({ screen: e }) {
 	return /* @__PURE__ */ s(a, { children: [
-		/* @__PURE__ */ o(cc, {
+		/* @__PURE__ */ o(dc, {
 			level: e.level,
 			current: e.current,
 			total: e.total,
 			correct: e.correct,
 			secondsLeft: e.revealed ? null : e.secondsLeft
 		}),
-		/* @__PURE__ */ o(sc, {
+		/* @__PURE__ */ o(uc, {
 			word: e.word,
 			revealed: e.revealed,
 			onFlip: e.onFlip
 		}),
-		e.revealed && /* @__PURE__ */ o(lc, {
+		e.revealed && /* @__PURE__ */ o(fc, {
 			onKnown: e.onKnown,
 			onLearning: e.onLearning
 		})
 	] });
 }
 // src/components/WidgetVocabularyTrainer/ServiceUnavailable.tsx
-function dc({ onRetry: e }) {
+function mc({ onRetry: e }) {
 	return /* @__PURE__ */ s("section", {
 		"aria-live": "polite",
 		className: "vocabularytrainer-outage",
@@ -4416,37 +4459,38 @@ function dc({ onRetry: e }) {
 	});
 }
 // src/components/WidgetVocabularyTrainer.tsx
-function fc({ config: e }) {
-	let { vocabularyApiBaseUrl: t } = Xs(), n = e.data.title.replace("%cardsPerGame%", String(e.game.cardsPerGame)), r = nc({
+function hc({ config: e }) {
+	let { vocabularyApiBaseUrl: t } = Xs(), { description: n } = e.data, r = e.data.title?.replace("%cardsPerGame%", String(e.game.cardsPerGame)), i = nc({
 		apiBaseUrl: t,
 		game: e.game
 	});
 	return /* @__PURE__ */ s("section", {
-		"aria-label": n,
+		"aria-label": r || "Vocabulary Trainer",
 		className: "reactedge-vocabularytrainer vocabularytrainer",
 		children: [
-			r.kind === "loading" ? /* @__PURE__ */ o(oc, {
-				title: n,
-				description: e.data.description,
-				level: r.level
-			}) : /* @__PURE__ */ s("header", {
-				className: "vocabularytrainer__header",
-				children: [/* @__PURE__ */ o("h2", { children: n }), e.data.description && /* @__PURE__ */ o("p", { children: e.data.description })]
+			i.kind === "loading" ? /* @__PURE__ */ o(cc, {
+				title: r,
+				description: n,
+				level: i.level
+			}) : /* @__PURE__ */ o(oc, {
+				title: r,
+				description: n,
+				className: "vocabularytrainer__header"
 			}),
-			r.kind === "select-level" && /* @__PURE__ */ o(ac, { onSelectLevel: r.onSelectLevel }),
-			r.kind === "unavailable" && /* @__PURE__ */ o(dc, { onRetry: r.onRetry }),
-			r.kind === "complete" && /* @__PURE__ */ o(rc, {
-				correct: r.correct,
-				level: r.level,
-				total: r.total,
-				onRestart: r.onRestart
+			i.kind === "select-level" && /* @__PURE__ */ o(ac, { onSelectLevel: i.onSelectLevel }),
+			i.kind === "unavailable" && /* @__PURE__ */ o(mc, { onRetry: i.onRetry }),
+			i.kind === "complete" && /* @__PURE__ */ o(rc, {
+				correct: i.correct,
+				level: i.level,
+				total: i.total,
+				onRestart: i.onRestart
 			}),
-			r.kind === "playing" && /* @__PURE__ */ o(uc, { screen: r })
+			i.kind === "playing" && /* @__PURE__ */ o(pc, { screen: i })
 		]
 	});
 }
 // src/state/System/SystemStateProvider.tsx
-function pc({ children: e, config: t }) {
+function gc({ children: e, config: t }) {
 	let n = { vocabularyApiBaseUrl: t.integrations.vocabularytrainerApi.baseUrl };
 	return /* @__PURE__ */ o(Ys.Provider, {
 		value: n,
@@ -4454,25 +4498,25 @@ function pc({ children: e, config: t }) {
 	});
 }
 // src/bootstrap/WidgetWrapper.tsx
-function mc({ contract: e, runtime: t }) {
+function _c({ contract: e, runtime: t }) {
 	let n = Vs(e, t, Js());
-	return /* @__PURE__ */ o(pc, {
+	return /* @__PURE__ */ o(gc, {
 		config: n,
-		children: /* @__PURE__ */ o(fc, { config: n })
+		children: /* @__PURE__ */ o(hc, { config: n })
 	});
 }
 // src/bootstrap/widget-root.tsx
-function hc({ contract: e, runtime: t, hostElement: n }) {
+function vc({ contract: e, runtime: t, hostElement: n }) {
 	return /* @__PURE__ */ o(qs, {
 		...n ? { hostElement: n } : {},
-		children: /* @__PURE__ */ o(mc, {
+		children: /* @__PURE__ */ o(_c, {
 			contract: e,
 			runtime: t
 		})
 	});
 }
 // ../../packages/widget-build/shared-resources/framework/host.ts
-var gc = class {
+var yc = class {
 	styles;
 	constructor(e) {
 		this.styles = e;
@@ -4486,23 +4530,23 @@ var gc = class {
 		let n = document.createElement("style");
 		n.textContent = t, e.appendChild(n);
 	}
-}, _c = [
+}, bc = [
 	".reactedge-vocabularytrainer :host,.reactedge-vocabularytrainer .reactedge-vocabularytrainer{color:#20283c;font-family:Inter,ui-sans-serif,system-ui,sans-serif;line-height:1.5}.reactedge-vocabularytrainer .reactedge-vocabularytrainer *,.reactedge-vocabularytrainer .reactedge-vocabularytrainer :before,.reactedge-vocabularytrainer .reactedge-vocabularytrainer :after{box-sizing:border-box}.reactedge-vocabularytrainer .reactedge-vocabularytrainer button{font:inherit;cursor:pointer}",
 	".reactedge-vocabularytrainer .vocabularytrainer{--vt-ink:#20283c;--vt-muted:#69738a;--vt-primary:var(--primary,#0072bb);--vt-primary-foreground:var(--primary-foreground,#fff);--vt-accent:var(--accent,#800020);--vt-surface:#fff;--vt-line:#e4e7f0;border:1px solid var(--vt-line);width:min(100%,34rem);color:var(--vt-ink);background:#f5f6fb;border-radius:1.25rem;margin-inline:auto;padding:1.5rem}.reactedge-vocabularytrainer .vocabularytrainer__header{text-align:center;margin-bottom:1.25rem}.reactedge-vocabularytrainer .vocabularytrainer__header h2{color:var(--vt-primary);font-size:var(--vt-primary-header);margin:0;margin-bottom:var(--vt-primary-margin);font-weight:inherit}.reactedge-vocabularytrainer .vocabularytrainer__header p{color:var(--vt-muted);margin:.35rem 0 0}",
-	".reactedge-vocabularytrainer .vocabularytrainer-card{border:1px solid var(--vt-primary,#0072bb);background:var(--vt-primary,#0072bb);width:100%;min-height:14rem;color:var(--vt-primary-foreground,#fff);border-radius:1rem;place-items:center;gap:.75rem;padding:2rem 1.25rem;transition:transform .2s,box-shadow .2s;display:grid;box-shadow:0 12px 28px #0072bb29}.reactedge-vocabularytrainer .vocabularytrainer-card:hover{transform:translateY(-2px);box-shadow:0 16px 32px #0072bb3d}.reactedge-vocabularytrainer .vocabularytrainer-card:focus-visible{outline:3px solid var(--vt-primary,#0072bb);outline-offset:3px}.reactedge-vocabularytrainer .vocabularytrainer-card__eyebrow{color:var(--vt-primary-foreground,#fff);letter-spacing:.08em;text-transform:uppercase;font-size:.8rem}.reactedge-vocabularytrainer .vocabularytrainer-card__word{overflow-wrap:anywhere;font-size:clamp(2rem,8vw,3.25rem);font-weight:700;line-height:1.1}.reactedge-vocabularytrainer .vocabularytrainer-card__hint{color:var(--vt-primary-foreground,#fff);font-size:.9rem}",
+	".reactedge-vocabularytrainer .vocabularytrainer-card{box-sizing:border-box;border:1px solid var(--vt-primary,#0072bb);background:var(--vt-primary,#0072bb);width:100%;min-height:14rem;color:var(--vt-primary-foreground,#fff);border-radius:1rem;place-items:center;gap:.75rem;padding:2rem 1.25rem;transition:transform .2s,box-shadow .2s;display:grid;box-shadow:0 12px 28px #0072bb29}.reactedge-vocabularytrainer button.vocabularytrainer-card:hover{transform:translateY(-2px);box-shadow:0 16px 32px #0072bb3d}.reactedge-vocabularytrainer button.vocabularytrainer-card:focus-visible{outline:3px solid var(--vt-primary,#0072bb);outline-offset:3px}.reactedge-vocabularytrainer .vocabularytrainer-card__eyebrow{color:var(--vt-primary-foreground,#fff);letter-spacing:.08em;text-transform:uppercase;font-size:.8rem}.reactedge-vocabularytrainer .vocabularytrainer-card__word{overflow-wrap:anywhere;font-size:clamp(2rem,8vw,3.25rem);font-weight:700;line-height:1.1}.reactedge-vocabularytrainer .vocabularytrainer-card__hint{color:var(--vt-primary-foreground,#fff);font-size:.9rem}",
 	".reactedge-vocabularytrainer .vocabularytrainer-progress{color:var(--vt-muted,#69738a);flex-wrap:wrap;justify-content:space-between;gap:.75rem;margin-bottom:1rem;font-size:.9rem;display:flex}.reactedge-vocabularytrainer .vocabularytrainer-progress p{margin:0}.reactedge-vocabularytrainer .vocabularytrainer-progress strong{color:var(--vt-ink,#20283c)}.reactedge-vocabularytrainer .vocabularytrainer-progress__timer{color:var(--vt-accent,#5548d9)}",
 	".reactedge-vocabularytrainer .vocabularytrainer-choices{grid-template-columns:1fr 1fr;gap:.75rem;margin-top:1rem;display:grid}.reactedge-vocabularytrainer .vocabularytrainer-choices button,.reactedge-vocabularytrainer .vocabularytrainer-summary button,.reactedge-vocabularytrainer .vocabularytrainer-outage button{border:1px solid #0000;border-radius:.7rem;min-height:2.8rem;padding:.65rem 1rem;font-weight:650}.reactedge-vocabularytrainer .vocabularytrainer-choices__known{background:var(--vt-primary,#0072bb);color:var(--vt-primary-foreground,#fff)}.reactedge-vocabularytrainer .vocabularytrainer-choices__learning{background:var(--vt-accent,#800020);color:var(--vt-primary-foreground,#fff)}.reactedge-vocabularytrainer .vocabularytrainer-choices button:focus-visible,.reactedge-vocabularytrainer .vocabularytrainer-summary button:focus-visible,.reactedge-vocabularytrainer .vocabularytrainer-outage button:focus-visible{outline:3px solid var(--vt-primary,#0072bb);outline-offset:2px}",
 	".reactedge-vocabularytrainer .vocabularytrainer-summary{text-align:center;padding:2rem 1rem}.reactedge-vocabularytrainer .vocabularytrainer-summary__score{color:var(--vt-accent,#5548d9);margin:.25rem 0;font-size:3rem;font-weight:750;line-height:1.1}.reactedge-vocabularytrainer .vocabularytrainer-summary>p:not(.vocabularytrainer-summary__score){color:var(--vt-muted,#69738a);margin:.5rem 0 1.5rem}.reactedge-vocabularytrainer .vocabularytrainer-summary button,.reactedge-vocabularytrainer .vocabularytrainer-outage button{background:var(--vt-accent,#5548d9);color:#fff}",
 	".reactedge-vocabularytrainer .vocabularytrainer-outage{text-align:center;padding:1.5rem .5rem}.reactedge-vocabularytrainer .vocabularytrainer-outage__avatar{width:4.25rem;height:4.25rem;color:var(--vt-accent,#5548d9);background:#e8e6ff;border-radius:50%;place-items:center;margin:0 auto 1rem;font-size:2rem;display:grid}.reactedge-vocabularytrainer .vocabularytrainer-outage h3{margin:0;font-size:1.15rem}.reactedge-vocabularytrainer .vocabularytrainer-outage p{color:var(--vt-muted,#69738a);margin:.5rem 0 1.25rem}",
-	".reactedge-vocabularytrainer .vocabularytrainer-loading{min-height:14rem;color:var(--vt-primary-foreground,#fff);text-align:center}.reactedge-vocabularytrainer .vocabularytrainer-loading__header h2{margin:0;font-size:1.35rem}.reactedge-vocabularytrainer .vocabularytrainer-loading__header p{color:#ffffffd6;margin:.35rem 0 0}.reactedge-vocabularytrainer .vocabularytrainer-loading__message{margin:0;padding:1.5rem 1rem 0}",
+	".reactedge-vocabularytrainer .vocabularytrainer-card:has(>.vocabularytrainer-loading__message){align-content:center}.reactedge-vocabularytrainer .vocabularytrainer-loading__header{text-align:center}.reactedge-vocabularytrainer .vocabularytrainer-loading__header h2{margin:0;font-size:1.35rem}.reactedge-vocabularytrainer .vocabularytrainer-loading__header p{color:#ffffffd6;margin:.35rem 0 0}.reactedge-vocabularytrainer .vocabularytrainer-loading__message{text-align:center;justify-items:center;gap:.5rem;margin:0;display:grid}.reactedge-vocabularytrainer .vocabularytrainer-loading__spinner{width:1.5rem;height:1.5rem}@media (prefers-reduced-motion:no-preference){.reactedge-vocabularytrainer .vocabularytrainer-loading__spinner{animation:1s linear infinite vocabularytrainer-loading-spin}}@keyframes vocabularytrainer-loading-spin{to{transform:rotate(1turn)}}",
 	".reactedge-vocabularytrainer .vocabularytrainer-levels{text-align:center}.reactedge-vocabularytrainer .vocabularytrainer-levels h3{margin:0 0 1rem}.reactedge-vocabularytrainer .vocabularytrainer-levels__options{flex-wrap:wrap;justify-content:center;gap:.75rem;margin:0;padding:0;list-style:none;display:flex}.reactedge-vocabularytrainer .vocabularytrainer-levels button{border:1px solid var(--vt-primary);background:var(--vt-surface);min-height:2.75rem;color:var(--vt-primary);border-radius:.6rem;padding:.5rem 1rem;font-weight:650}.reactedge-vocabularytrainer .vocabularytrainer-levels button:hover{background:var(--vt-primary);color:var(--vt-primary-foreground)}.reactedge-vocabularytrainer .vocabularytrainer-levels button:focus-visible{outline:2px solid var(--vt-primary);outline-offset:3px}"
 ];
 // src/bootstrap/view/Widget.tsx
-function vc({ container: e, contract: t, runtime: n }) {
-	let r = new gc(_c).getMountedHost(e);
-	c(r).render(/* @__PURE__ */ o(hc, {
+function xc({ container: e, contract: t, runtime: n }) {
+	let r = new yc(bc).getMountedHost(e);
+	c(r).render(/* @__PURE__ */ o(vc, {
 		contract: t,
 		runtime: n
 	}));
 }
-export { vc as Widget };
+export { xc as Widget };

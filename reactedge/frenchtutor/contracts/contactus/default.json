@@ -1,16 +1,24 @@
 {
   "data": {
     "title": "Contact us",
-    "intro": "Got a question about solar, electrical work, or how we can help your home or business? Our friendly team is here to help. Reach out today—we’ll reply within one business day.",
+    "intro": "Interested in French lessons? Ask about one-to-one tuition, small groups or available times.",
     "endpoint": "/wp-json/contact/v1/send",
     "categories": [
       {
-        "value": "general",
-        "label": "General enquiry"
+        "value": "one-to-one",
+        "label": "One-to-one lessons"
       },
       {
-        "value": "quote",
-        "label": "Request a quote"
+        "value": "group",
+        "label": "Small-group lessons"
+      },
+      {
+        "value": "availability",
+        "label": "Lesson availability"
+      },
+      {
+        "value": "general",
+        "label": "Something else"
       }
     ],
     "fields": [
@@ -21,20 +29,20 @@
       },
       {
         "name": "email",
-        "label": "Email",
+        "label": "Email address",
         "type": "email",
         "required": true
       },
       {
         "name": "message",
-        "label": "Message",
+        "label": "How can we help?",
         "type": "textarea",
         "required": true
       }
     ]
   },
-  "integrations": {
-    "require": [
+  "integration": {
+    "requires": [
       "cloudflare"
     ]
   }
