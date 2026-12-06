@@ -8,28 +8,28 @@
             {
                 "id": "5",
                 "label": "Beginner French",
-                "url": "http://localhost:3000/lessons#beginner",
+                "url": "https://cafefrenchclub.co.uk/lessons#beginner",
                 "image": null,
                 "children": []
             },
             {
                 "id": "6",
                 "label": "Intermediate French",
-                "url": "http://localhost:3000/lessons#intermediate",
+                "url": "https://cafefrenchclub.co.uk/lessons#intermediate",
                 "image": null,
                 "children": []
             },
             {
                 "id": "7",
                 "label": "Advanced lessons",
-                "url": "http://localhost:3000/lessons#advanced",
+                "url": "https://cafefrenchclub.co.uk/lessons#advanced",
                 "image": null,
                 "children": []
             },
             {
                 "id": "7",
                 "label": "One-to-one lessons",
-                "url": "http://localhost:3000/lessons#one-to-one",
+                "url": "https://cafefrenchclub.co.uk/lessons#one-to-one",
                 "image": null,
                 "children": []
             }
@@ -38,21 +38,21 @@
     {
         "id": "3",
         "label": "French Culture",
-        "url": "http://localhost:3000/culture",
+        "url": "https://cafefrenchclub.co.uk/culture",
         "image": null,
         "children": []
     },
     {
         "id": "4",
         "label": "Contact",
-        "url": "http://localhost:3000/contact",
+        "url": "https://cafefrenchclub.co.uk/contact",
         "image": null,
         "children": []
     },
     {
         "id": "8",
         "label": "Teach with us",
-        "url": "http://localhost:3000/teach-with-us",
+        "url": "https://cafefrenchclub.co.uk/teach-with-us",
         "image": null,
         "children": []
     }
