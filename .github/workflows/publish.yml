@@ -18,13 +18,17 @@ jobs:
     uses: ./.github/workflows/deploy-vocabulary-api.yml
     secrets: inherit
 
+  deploy-contact-api:
+    uses: ./.github/workflows/deploy-contact-api.yml
+    secrets: inherit
+
   sync-reactedge:
     needs: deploy-vocabulary-api
     uses: ./.github/workflows/deploy-reactedge.yml
     secrets: inherit
 
   release:
-    needs: sync-reactedge
+    needs: [sync-reactedge, deploy-contact-api]
     runs-on: ubuntu-latest
     environment: reactedge
 
