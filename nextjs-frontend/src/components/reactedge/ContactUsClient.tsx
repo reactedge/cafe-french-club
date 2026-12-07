@@ -44,11 +44,14 @@ export function ContactUsClient({
     }, [manifest, bootstrap, runtimeConfig]);
 
     return (
-        <div
-            ref={widgetRef}
-            dangerouslySetInnerHTML={{
-                __html: ssrHtml,
-            }}
-        />
+        <>
+            <div
+                ref={widgetRef}
+                dangerouslySetInnerHTML={{
+                    __html: ssrHtml,
+                }}
+            />
+            <div id="contactus-turnstile"></div>
+        </>
     );
 }
