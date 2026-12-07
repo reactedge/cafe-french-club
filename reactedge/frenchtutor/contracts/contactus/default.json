@@ -2,7 +2,7 @@
   "data": {
     "title": "Contact us",
     "intro": "Interested in French lessons? Ask about one-to-one tuition, small groups or available times.",
-    "endpoint": "/wp-json/contact/v1/send",
+    "endpoint": "/api/send/message",
     "categories": [
       {
         "value": "one-to-one",
