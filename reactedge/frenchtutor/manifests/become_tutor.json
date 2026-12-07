@@ -11,7 +11,7 @@
     "data": {
       "title": "Teach with us",
       "intro": "Interested in teaching French with Café French Club? Tell us a little about yourself, where you’re based and whether you’d prefer to teach online, in person or both.",
-      "endpoint": "/wp-json/contact/v1/send",
+      "endpoint": "/api/send/message",
       "categories": [
         {
           "value": "tutor-online",
