@@ -70,4 +70,14 @@ jobs:
       - name: Check public Vocabulary API
         shell: bash
         run: |
-          curl --fail --silent --show-error --retry 5 --retry-all-errors             --max-time 10             'https://vocabulary.cafefrenchclub.co.uk/v2/words/random?level=beginner'             | jq -e '(.english | type == "string" and length > 0) and (.french | type == "string" and length > 0)'
+          for endpoint in \
+            'word-route-per-level?version=v1' \
+            'word-route-per-level?version=v3' \
+            'word-route-per-level?version=v4' \
+            'word-route-multi-levels?level=beginner'; do
+            curl --fail --silent --show-error \
+              --retry 5 --retry-all-errors \
+              --max-time 10 \
+              "https://vocabulary.cafefrenchclub.co.uk/$endpoint" \
+              | jq -e '(.english | type == "string" and length > 0) and (.french | type == "string" and length > 0)'
+          done

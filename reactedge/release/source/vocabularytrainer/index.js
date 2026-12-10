@@ -4181,7 +4181,7 @@ function $s(e) {
 }
 // src/services/vocabulary/fetchWords.ts
 async function ec(e, t, n, r) {
-	let i = n === void 0 ? `/v2/words/random?level=${t}` : `/words/random?version=${encodeURIComponent(n)}`, a = await fetch(`${e.replace(/\/$/, "")}${i}`, { signal: r });
+	let i = n === void 0 ? `/word-route-multi-levels?level=${t}` : `/word-route-per-level?version=${encodeURIComponent(n)}`, a = await fetch(`${e.replace(/\/$/, "")}${i}`, { signal: r });
 	if (!a.ok) throw Error(`Vocabulary service returned HTTP ${a.status}.`);
 	return $s(await a.json());
 }
