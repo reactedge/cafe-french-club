@@ -1,7 +1,7 @@
 {
   "id": "vocabularybeginnertrainer",
   "widget": "vocabularytrainer",
-  "src": "widget-vocabularytrainer@0.0.3.iife.js",
+  "src": "widget-vocabularytrainer@0.0.4.iife.js",
   "css": "widget-vocabularytrainer.css",
   "ssr": {
     "css": null,

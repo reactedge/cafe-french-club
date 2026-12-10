@@ -1,8 +1,8 @@
 {
   "widget": "vocabularytrainer",
-  "version": "0.0.3",
-  "hash": "sha256-yONqvNBJuM5IZkt88Kzjs9swdeoBPpvcN+l6uLW1Wys=",
+  "version": "0.0.4",
+  "hash": "sha256-PKWpSJH4CfzspTw8tXpxs8iSMMgPuGKiO1tp/4Bc9DM=",
   "cssFilename": "widget-vocabularytrainer.css",
-  "filename": "widget-vocabularytrainer@0.0.3.iife.js",
-  "built_at": "2026-12-06T12:04:28.692Z"
+  "filename": "widget-vocabularytrainer@0.0.4.iife.js",
+  "built_at": "2026-12-10T11:33:31.030Z"
 }
