@@ -1,36 +1,28 @@
-import {ContactError, type VerifyTurnstile} from './types';
+import {ContactError} from './types';
 
-const siteverifyUrl = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
-const siteverifyErrors = new Set([
-    'missing-input-secret', 'invalid-input-secret', 'missing-input-response',
-    'invalid-input-response', 'bad-request', 'timeout-or-duplicate', 'internal-error',
-]);
-const transportErrorCodes = new Set([
-    'EAI_AGAIN', 'ENOTFOUND', 'ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'UND_ERR_CONNECT_TIMEOUT',
-    'CERT_HAS_EXPIRED', 'DEPTH_ZERO_SELF_SIGNED_CERT', 'ERR_TLS_CERT_ALTNAME_INVALID',
-    'SELF_SIGNED_CERT_IN_CHAIN', 'UNABLE_TO_GET_ISSUER_CERT_LOCALLY', 'UNABLE_TO_VERIFY_LEAF_SIGNATURE',
-]);
+export class TurnstileVerifier {
+    private static readonly siteverifyUrl = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+    private static readonly siteverifyErrors = new Set([
+        'missing-input-secret', 'invalid-input-secret', 'missing-input-response',
+        'invalid-input-response', 'bad-request', 'timeout-or-duplicate', 'internal-error',
+    ]);
+    private static readonly transportErrorCodes = new Set([
+        'EAI_AGAIN', 'ENOTFOUND', 'ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'UND_ERR_CONNECT_TIMEOUT',
+        'CERT_HAS_EXPIRED', 'DEPTH_ZERO_SELF_SIGNED_CERT', 'ERR_TLS_CERT_ALTNAME_INVALID',
+        'SELF_SIGNED_CERT_IN_CHAIN', 'UNABLE_TO_GET_ISSUER_CERT_LOCALLY', 'UNABLE_TO_VERIFY_LEAF_SIGNATURE',
+    ]);
 
-export function createTurnstileVerifier(options: {
-    required: boolean;
-    secret?: string;
-}, request: typeof fetch = fetch): VerifyTurnstile {
-    if (!options.required) return async () => {};
+    private readonly secret: string;
 
-    const secret = options.secret;
-    if (!secret) throw new Error('CLOUDFLARE_TURNSTILE_SECRET is required when Turnstile is enabled.');
+    constructor(options: {secret?: string}, private readonly request: typeof fetch = fetch) {
+        const secret = options.secret?.trim();
+        if (!secret) throw new Error('Set CLOUDFLARE_TURNSTILE_SECRET.');
+        this.secret = secret;
+    }
 
-    return async (token, origin, ip) => {
-        if (!token?.trim()) {
-            throw new ContactError(400, 'missing-cloudflare-token', 'Missing Cloudflare token');
-        }
-        if (token.length > 2048) {
-            throw new ContactError(400, 'invalid-cloudflare-token', 'Invalid Cloudflare token');
-        }
-
-        const body = new URLSearchParams({secret, response: token});
-        if (ip) body.set('remoteip', ip);
-        const result = await siteverify(request, body);
+    async verify(token: string, origin: string): Promise<void> {
+        const body = new URLSearchParams({secret: this.secret, response: token});
+        const result = await this.requestVerification(body);
         if (!result.success) {
             throw new ContactError(403, 'cloudflare-rejected', 'Cloudflare rejected the submission',
                 {errors: result.errors});
@@ -39,55 +31,55 @@ export function createTurnstileVerifier(options: {
             throw new ContactError(403, 'cloudflare-rejected', 'Cloudflare rejected the submission',
                 {errors: ['hostname-mismatch']});
         }
-    };
-}
-
-async function siteverify(request: typeof fetch, body: URLSearchParams) {
-    const signal = AbortSignal.timeout(5_000);
-    const response = await request(siteverifyUrl, {
-        method: 'POST',
-        body,
-        redirect: 'error',
-        signal,
-    }).catch((error: unknown) => {
-        if (signal.aborted) throw siteverifyUnavailable('siteverify-timeout');
-        throw siteverifyUnavailable('siteverify-transport-error', ...knownTransportError(error));
-    });
-
-    if (!response.ok) {
-        await response.body?.cancel().catch(() => {});
-        throw siteverifyUnavailable(`siteverify-http-${response.status}`);
     }
 
-    const result = await response.json().catch(() => {
-        throw siteverifyUnavailable(signal.aborted ? 'siteverify-timeout' : 'siteverify-invalid-response');
-    }) as {success?: unknown; hostname?: unknown; 'error-codes'?: unknown} | null;
+    private async requestVerification(body: URLSearchParams) {
+        const signal = AbortSignal.timeout(5_000);
+        const response = await this.request(TurnstileVerifier.siteverifyUrl, {
+            method: 'POST',
+            body,
+            redirect: 'error',
+            signal,
+        }).catch((error: unknown) => {
+            if (signal.aborted) throw this.siteverifyUnavailable('siteverify-timeout');
+            throw this.siteverifyUnavailable('siteverify-transport-error', ...this.knownTransportError(error));
+        });
 
-    const errors = knownErrorCodes(result?.['error-codes']);
-    if (errors.includes('internal-error')) throw siteverifyUnavailable('internal-error');
-    if (typeof result?.success !== 'boolean') throw siteverifyUnavailable('siteverify-invalid-response');
+        if (!response.ok) {
+            await response.body?.cancel().catch(() => {});
+            throw this.siteverifyUnavailable(`siteverify-http-${response.status}`);
+        }
 
-    return {
-        success: result.success,
-        hostname: typeof result.hostname === 'string' ? result.hostname : undefined,
-        errors,
-    };
-}
+        const result = await response.json().catch(() => {
+            throw this.siteverifyUnavailable(signal.aborted ? 'siteverify-timeout' : 'siteverify-invalid-response');
+        }) as {success?: unknown; hostname?: unknown; 'error-codes'?: unknown} | null;
 
-function siteverifyUnavailable(...errors: string[]): ContactError {
-    return new ContactError(502, 'cloudflare-unreachable', 'Cloudflare verification unavailable', {errors});
-}
+        const errors = this.knownErrorCodes(result?.['error-codes']);
+        if (errors.includes('internal-error')) throw this.siteverifyUnavailable('internal-error');
+        if (typeof result?.success !== 'boolean') throw this.siteverifyUnavailable('siteverify-invalid-response');
 
-function knownTransportError(error: unknown): string[] {
-    const cause = error instanceof Error ? error.cause : undefined;
-    if (!(cause instanceof Error) || !('code' in cause)) return [];
+        return {
+            success: result.success,
+            hostname: typeof result.hostname === 'string' ? result.hostname : undefined,
+            errors,
+        };
+    }
 
-    const {code} = cause;
-    return typeof code === 'string' && transportErrorCodes.has(code) ? [code] : [];
-}
+    private siteverifyUnavailable(...errors: string[]): ContactError {
+        return new ContactError(502, 'cloudflare-unreachable', 'Cloudflare verification unavailable', {errors});
+    }
 
-function knownErrorCodes(value: unknown): string[] {
-    return Array.isArray(value)
-        ? value.filter((code): code is string => typeof code === 'string' && siteverifyErrors.has(code))
-        : [];
+    private knownTransportError(error: unknown): string[] {
+        const cause = error instanceof Error ? error.cause : undefined;
+        if (!(cause instanceof Error) || !('code' in cause)) return [];
+
+        const {code} = cause;
+        return typeof code === 'string' && TurnstileVerifier.transportErrorCodes.has(code) ? [code] : [];
+    }
+
+    private knownErrorCodes(value: unknown): string[] {
+        return Array.isArray(value)
+            ? value.filter((code): code is string => typeof code === 'string' && TurnstileVerifier.siteverifyErrors.has(code))
+            : [];
+    }
 }

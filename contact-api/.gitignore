@@ -6,3 +6,4 @@ coverage/
 .env.*
 !.env.sample
 *.log
+contact-submissions.sqlite*

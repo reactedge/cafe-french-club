@@ -1,51 +1,32 @@
-import {NextFunction, Request, RequestHandler, Response} from "express";
-import {OpenTelemetryObserver} from "./activity";
-import {Operation} from "./operation";
+import type {NextFunction, Request, RequestHandler, Response} from 'express';
+import type {OpenTelemetryObserver} from './activity';
+import type {Operation} from './operation';
 
-export const createRequestOperationMiddleware = (
-    operationName: string
-): RequestHandler => {
-    return (req: Request, res: Response, next: NextFunction): void => {
-        const telemetry = req.app.locals.telemetry as OpenTelemetryObserver;
-        const requestOperation = telemetry.startOperation(
-            operationName,
-            {
-                'http.request.method': req.method,
-                'url.path': req.path
-            }
-        );
-
-        // res.locals can resemble shared application state, but Express creates
-        // it for this response only. Concurrent requests therefore retain their
-        // own parent operation and cannot overwrite one another's trace state.
-        res.locals.requestOperation = requestOperation;
-
-        res.once('finish', () => {
-            requestOperation.complete(res.statusCode);
-        });
-
-        res.once('close', () => {
-            if (!res.writableFinished) {
-                requestOperation.fail(new Error('Response closed before completion.'));
-            }
-        });
-
-        next();
-    };
+export const createRequestOperationMiddleware = (name: string): RequestHandler => (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+): void => {
+    const telemetry = req.app.locals.telemetry as OpenTelemetryObserver;
+    const operation = telemetry.startOperation(name, {
+        'http.request.method': req.method,
+        'url.path': req.path,
+    });
+    res.locals.requestOperation = operation;
+    res.once('finish', () => operation.complete(res.statusCode));
+    res.once('close', () => {
+        if (!res.writableFinished) operation.fail(new Error('Response closed before completion.'));
+    });
+    next();
 };
 
-export const createRouteOperationMiddleware = (
-    operationName: string
-): RequestHandler => {
-    return (req: Request, res: Response, next: NextFunction): void => {
-        const telemetry = req.app.locals.telemetry as OpenTelemetryObserver;
-        const requestOperation = res.locals.requestOperation as Operation;
-
-        res.locals.routeOperation = telemetry.startChildOperation(
-            requestOperation,
-            operationName
-        );
-
-        next();
-    };
+export const createRouteOperationMiddleware = (name: string): RequestHandler => (
+    _req: Request,
+    res: Response,
+    next: NextFunction,
+): void => {
+    const telemetry = res.req.app.locals.telemetry as OpenTelemetryObserver;
+    const parent = res.locals.requestOperation as Operation;
+    res.locals.routeOperation = telemetry.startChildOperation(parent, name);
+    next();
 };

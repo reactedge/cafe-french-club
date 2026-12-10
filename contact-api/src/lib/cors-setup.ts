@@ -1,10 +1,10 @@
 import cors from 'cors';
 import {config, splitList} from '../config';
 
-export function corsOptions() {
+export function corsOptions(methods = 'POST,OPTIONS') {
     return cors({
         origin: splitList(config.frontendUrl),
-        methods: 'GET,HEAD,POST,OPTIONS',
+        methods,
         allowedHeaders: ['Content-Type'],
     });
 }

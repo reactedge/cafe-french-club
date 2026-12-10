@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createEnquirySender} from '../src/model/contact/mail';
+import type {RecordContactEvent} from '../src/model/contact/types';
 
 const options = {
+    endPoint: 'https://api.brevo.com/v3/smtp/email',
     apiKey: 'test-key',
+    senderEmail: 'contact@example.com',
     adminEmail: 'admin@example.com',
     categoryRecipients: '{}',
 };
@@ -15,7 +18,7 @@ const enquiry = {
     origin: 'cafefrenchclub.co.uk',
 };
 
-test('sends the PHP template payload to Brevo over HTTPS', async () => {
+test('MAIL-01 sends the configured sender and recipient and validated Reply-To to Brevo', async () => {
     let requests = 0;
     const send = createEnquirySender(options, async (url, init) => {
         requests++;
@@ -28,7 +31,9 @@ test('sends the PHP template payload to Brevo over HTTPS', async () => {
         assert.equal(headers.get('Content-Type'), 'application/json');
         assert.deepEqual(JSON.parse(String(init.body)), {
             templateId: 1,
+            sender: {email: 'contact@example.com'},
             to: [{email: 'admin@example.com'}],
+            replyTo: {email: 'jane@example.com'},
             params: enquiry,
         });
         return Response.json({messageId: 'test-message-id'}, {status: 201});
@@ -38,12 +43,15 @@ test('sends the PHP template payload to Brevo over HTTPS', async () => {
     assert.equal(requests, 1);
 });
 
-test('preserves category-specific recipients when configured', async () => {
+test('MAIL-02 preserves category-specific recipients when configured', async () => {
     let recipient;
+    const endPoint = 'https://mail.example.test/custom/submit';
     const send = createEnquirySender({
         ...options,
+        endPoint,
         categoryRecipients: '{"availability":"lessons@example.com"}',
-    }, async (_url, init) => {
+    }, async (url, init) => {
+        assert.equal(url, endPoint);
         recipient = JSON.parse(String(init?.body)).to;
         return Response.json({messageId: 'test-message-id'}, {status: 201});
     });
@@ -52,14 +60,50 @@ test('preserves category-specific recipients when configured', async () => {
     assert.deepEqual(recipient, [{email: 'lessons@example.com'}]);
 });
 
-test('maps provider rejection and transport failure to the same contact error', async () => {
-    const sendRejected = createEnquirySender(options, async () =>
-        Response.json({message: 'Private error details'}, {status: 401}));
+test('MAIL-03 distinguishes provider rejection from an unconfirmed submission without retrying', async () => {
     const sendUnavailable = createEnquirySender(options, async () => {
         throw new TypeError('Unable to connect');
     });
-    const expected = {status: 500, code: 'send-failed', message: 'Send failed'};
+    const sendWithLocalTimeout = createEnquirySender(options, async () => {
+        throw new DOMException('Private timeout details', 'TimeoutError');
+    });
+    for (const [providerStatus, status, code] of [
+        [200, 502, 'send-failed'],
+        [401, 502, 'send-failed'],
+        [429, 502, 'send-failed'],
+        [504, 504, 'send-outcome-unknown'],
+    ] as const) {
+        let requests = 0;
+        const send = createEnquirySender(options, async () => {
+            requests++;
+            return Response.json({message: 'Private provider details'}, {status: providerStatus});
+        });
+        const events: Parameters<RecordContactEvent>[] = [];
+        await assert.rejects(send(enquiry, (...event) => events.push(event)), {status, code});
+        assert.equal(requests, 1, `Brevo HTTP ${providerStatus}`);
+        assert.deepEqual(events, [
+            ['contact.email.requested'],
+            ['contact.email.failed', code, {'contact.email.provider.http.status_code': providerStatus}],
+        ]);
+    }
+    for (const [send, status, kind] of [
+        [sendUnavailable, 502, 'transport'],
+        [sendWithLocalTimeout, 504, 'timeout'],
+    ] as const) {
+        const events: Parameters<RecordContactEvent>[] = [];
+        await assert.rejects(send(enquiry, (...event) => events.push(event)), {status, code: 'send-outcome-unknown'});
+        assert.deepEqual(events, [
+            ['contact.email.requested'],
+            ['contact.email.failed', 'send-outcome-unknown', {'contact.email.provider.failure_kind': kind}],
+        ]);
+    }
+});
 
-    await assert.rejects(sendRejected(enquiry), expected);
-    await assert.rejects(sendUnavailable(enquiry), expected);
+test('MAIL-04 rejects invalid sender and recipient configuration before any email attempt', () => {
+    const request = async () => assert.fail('Unexpected email');
+    assert.throws(() => createEnquirySender({...options, apiKey: ''}, request), /BREVO_API_KEY/);
+    assert.throws(() => createEnquirySender({...options, senderEmail: 'invalid'}, request), /CONTACT_SENDER_EMAIL/);
+    assert.throws(() => createEnquirySender({...options, adminEmail: 'invalid'}, request), /ADMIN_EMAIL/);
+    assert.throws(() => createEnquirySender({...options, categoryRecipients: '{"availability":"invalid"}'}, request),
+        /CONTACT_CATEGORY_RECIPIENTS/);
 });
