@@ -14,6 +14,7 @@ jobs:
     env:
       SSH_HOST: ${{ secrets.WIDGET_SSH_HOST }}
       SSH_USER: ${{ secrets.WIDGET_SSH_USER }}
+      API_DIR: /var/www/french-tutor/vocabulary-api/
 
     steps:
       - name: Checkout
@@ -50,22 +51,20 @@ jobs:
 
       - name: Sync Vocabulary API
         run: |
-          api_dir=$(ssh "$SSH_USER@$SSH_HOST"             'systemctl show vocabularytrainer.service --property=WorkingDirectory --value')
-          if [[ ! "$api_dir" =~ ^/[a-zA-Z0-9_./-]+$ || "$api_dir" == / ]]; then
-            echo "Vocabulary API service needs a valid WorkingDirectory" >&2
-            exit 1
-          fi
-
-          rsync -avz --no-owner --no-group             --exclude '/.git'             --exclude '/.env*'             --exclude '/node_modules/'             vocabulary-api/ "$SSH_USER@$SSH_HOST:$api_dir/"
+          rsync -avz --no-owner --no-group \
+            --exclude '/.git' \
+            --exclude '/.env*' \
+            --exclude '/node_modules/' \
+            vocabulary-api/ "$SSH_USER@$SSH_HOST:$API_DIR/"
 
       - name: Install dependencies and restart Vocabulary API
         run: |
-          ssh "$SSH_USER@$SSH_HOST" << 'REMOTE'
+          ssh "$SSH_USER@$SSH_HOST" "
             set -eu
-            cd "$(systemctl show vocabularytrainer.service --property=WorkingDirectory --value)"
+            cd '$API_DIR'
             npm ci --include=dev
-            sudo -n systemctl restart vocabularytrainer.service
-          REMOTE
+            pm2 restart vocabularytrainer
+          "
 
       - name: Check public Vocabulary API
         shell: bash

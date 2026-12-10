@@ -1,11 +1,11 @@
 import type {Request, Response} from 'express';
-import {config} from '../config';
+import {vocabularyFilePath} from '../lib/vocabulary-file-path';
 import {VocabularyDataError} from '../model/words/types';
 import {WordStore} from '../model/words/word-store';
 import type {Operation} from '../observability/operation';
 
 export class MultiLevelWordHandler {
-    private readonly store = new WordStore(config.multiLevelWordsFile);
+    private readonly store = new WordStore(vocabularyFilePath('word.multi.json'));
 
     random = async (req: Request, res: Response): Promise<void> => {
         const operation = res.locals.routeOperation as Operation;

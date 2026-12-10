@@ -24,13 +24,13 @@ The datasets live in `cdn/vocabularytrainer/`.
 
 | Version | Dataset | Vocabulary |
 | --- | --- | --- |
-| `v1` | `word.v1.json` | Beginner |
-| `v3` | `word.v3.json` | Intermediate, derived from ranks 251–600 |
-| `v4` | `word.v4.json` | Advanced, derived from ranks 601–1000 |
+| `v1` | `words.v1.json` | Beginner |
+| `v3` | `words.v3.json` | Intermediate, derived from ranks 251–600 |
+| `v4` | `words.v4.json` | Advanced, derived from ranks 601–1000 |
 | Multi-level | `word.multi.json` | Ranked words for all three difficulty pools |
 
-To make a version available, add its `word.vN.json` file to that directory.
-For example, `word.v2.json` enables single-level `v2`. A valid version with
+To make a version available, add its `words.vN.json` file to that directory.
+For example, `words.v2.json` enables single-level `v2`. A valid version with
 a missing file returns HTTP 503 with `error.code` set to `unreadable`.
 
 Each file must be a non-empty
