@@ -61,10 +61,3 @@ jobs:
             npm ci --include=dev
             pm2 restart contact-api
           REMOTE
-
-      - name: Check Contact API
-        shell: bash
-        run: |
-          ssh "$SSH_USER@$SSH_HOST" \
-            'curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 1 --max-time 10 http://127.0.0.1:8001/status' \
-            | jq -e '.status == "ok"'

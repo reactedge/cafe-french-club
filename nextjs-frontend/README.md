@@ -24,23 +24,16 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 The Contact us and Teach with us widgets submit JSON to `POST /api/send/message`.
 Set `CONTACT_MESSAGE_SERVICE_URL` in the Next.js server environment to the full
-URL of the service that accepts submissions. For the local [Contact API](../contact-api/README.md),
-use `http://127.0.0.1:8001/send/message`. The route checks the JSON shape,
-normalises the form text and forwards `fields`, `category`, `turnstileToken`
-and `origin`. The receiving service validates the form and Turnstile token,
-treats `origin` as client input, and sends the email. A successful upstream
-response returns HTTP 204 to the widget.
+URL of the [Contact API submission endpoint](../contact-api/README.md), for example
+`http://localhost:8001/send/message` when running both services locally. The
+relay accepts JSON bodies up to 32 KiB and forwards them to the Contact API.
+The API validates the form and Turnstile token before sending the email.
+A successful upstream response returns HTTP 204 to the widget.
 
 For a widget hosted on a different origin, set its `data.endpoint` to the
-absolute Next.js endpoint URL and set `CONTACT_MESSAGE_ALLOWED_ORIGIN` in
+absolute Next.js endpoint URL and set `NEXT_PUBLIC_CONTACT_MESSAGE_ALLOWED_ORIGIN` in
 Next.js to the exact page origin, such as `https://www.example.com`. This
 enables the JSON POST and its OPTIONS preflight for that origin.
-
-To rate-limit each visitor behind the relay, set `CONTACT_MESSAGE_CLIENT_IP_HEADER`
-to the single-IP header overwritten by your trusted ingress, and enable
-`CONTACT_TRUST_RELAY_IP` in the local Contact API. Keep the Express service
-private when trusting this header. Without this configuration, requests from
-the relay share its IP-based quota.
 
 ## Learn More
 

@@ -1,36 +1,39 @@
+import { ProxyTracerProvider, trace } from '@opentelemetry/api';
+import { NodeTracerProvider } from '@opentelemetry/sdk-trace-node';
 import express from 'express';
 import { once } from 'node:events';
 import type { Server } from 'node:http';
 import { config } from '../config';
 import { initialiseApp } from './initilisers';
-import type { OpenTelemetryObserver } from '../observability/activity';
 
 export const startServer = async (): Promise<void> => {
     const app = express();
     const port = config.port;
 
-    initialiseApp(app);
-    const telemetry = app.locals.telemetry as OpenTelemetryObserver;
-    const attributes = { 'server.port': port };
-    const server = app.listen(port, '127.0.0.1');
     try {
+        initialiseApp(app);
+        const server = app.listen(port);
         await once(server, 'listening');
+        server.once('close', shutdownTracing);
+        registerShutdown(server);
     } catch (error) {
-        telemetry.startOperation('contact.server.failed', attributes).fail(error);
+        await shutdownTracing();
         throw error;
     }
-    telemetry.logObservation('contact.server.started', attributes);
-    registerShutdown(server, telemetry);
 };
 
-function registerShutdown(server: Server, telemetry: OpenTelemetryObserver): void {
+async function shutdownTracing(): Promise<void> {
+    const provider = trace.getTracerProvider();
+    const delegate = provider instanceof ProxyTracerProvider ? provider.getDelegate() : provider;
+    if (delegate instanceof NodeTracerProvider) {
+        await delegate.shutdown().catch(() => undefined);
+    }
+}
+
+function registerShutdown(server: Server): void {
     const shutdown = () => {
         server.close(error => {
-            if (error) {
-                process.exitCode = 1;
-                return;
-            }
-            telemetry.logObservation('contact.server.stopped');
+            if (error) process.exitCode = 1;
         });
     };
     process.once('SIGINT', shutdown);
