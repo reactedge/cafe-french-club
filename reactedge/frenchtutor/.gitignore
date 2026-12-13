@@ -1,0 +1,35 @@
+# Keep these lists in sync with active entries in registry.json.
+# Assets, contracts and bundles use the underlying widget name.
+/assets/*/
+/contracts/*/
+/release/source/*/
+!**/categoryfaq/
+!**/contactus/
+!**/megamenu/
+!**/sellerfinder/
+!**/usp/
+!**/vocabularytrainer/
+
+# Manifests and SSR output use instance names, including aliases.
+/manifests/*.json
+!/manifests/become_tutor.json
+!/manifests/categoryfaq.json
+!/manifests/contactus.json
+!/manifests/megamenu.json
+!/manifests/sellerfinder.json
+!/manifests/usp.json
+!/manifests/vocabularyadvancedtrainer.json
+!/manifests/vocabularybeginnertrainer.json
+!/manifests/vocabularyintermediatetrainer.json
+!/manifests/vocabularytrainer.json
+/ssr/*/
+!/ssr/become_tutor/
+!/ssr/categoryfaq/
+!/ssr/contactus/
+!/ssr/megamenu/
+!/ssr/sellerfinder/
+!/ssr/usp/
+!/ssr/vocabularyadvancedtrainer/
+!/ssr/vocabularybeginnertrainer/
+!/ssr/vocabularyintermediatetrainer/
+!/ssr/vocabularytrainer/
