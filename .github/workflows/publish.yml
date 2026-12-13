@@ -76,9 +76,8 @@ jobs:
 
             cd /var/www/french-tutor/nextjs-frontend
 
-            pnpm install --force --frozen-lockfile
-            pnpm build
-
-            pm2 restart nextjs-frontend
+            npm ci
+            npm run build
+            pm2 startOrRestart ecosystem.config.cjs --only french-tutor-frontend --update-env
             pm2 save
           EOF
