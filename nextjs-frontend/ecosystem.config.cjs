@@ -3,7 +3,7 @@ module.exports = {
         {
             name: "french-tutor-frontend",
             cwd: "/var/www/french-tutor/nextjs-frontend",
-            script: "npm",
+            script: "pnpm",
             interpreter: "none",
             args: "start",
             env: {

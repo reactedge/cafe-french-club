@@ -71,13 +71,12 @@ jobs:
 
       - name: Install, build and restart
         run: |
-          ssh "$SSH_USER@$SSH_HOST" << 'EOF'
-            set -e
-
+          ssh "$SSH_USER@$SSH_HOST" 'bash -se' << 'EOF'
+            set -eu
             cd /var/www/french-tutor/nextjs-frontend
 
-            npm ci
-            npm run build
-            pm2 startOrRestart ecosystem.config.cjs --only french-tutor-frontend --update-env
+            pnpm install --frozen-lockfile
+            pnpm run build
+            pm2 startOrRestart ecosystem.config.cjs --only nextjs-frontend --update-env
             pm2 save
           EOF
