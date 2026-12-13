@@ -4,7 +4,7 @@ import Intro from "@/components/Intro";
 import AboutMe from "@/components/AboutMe";
 import SeasonalOffers from "@/components/SeasonalOffers";
 import LessonOffers from "@/components/LessonOffers";
-import Vocabularytrainer from "@/components/reactedge/Vocabularytrainer";
+import { Vocabularytrainer } from "@reactedge/nextjs-adapter/components";
 import { Card, CardContent } from "@/components/ui/card";
 import Faq from "@/components/faq/Faq";
 

@@ -3,7 +3,7 @@ import {
   CardHeader,
   CardContent,
 } from "@/components/ui/card";
-import Categoryfaq from "@/components/reactedge/Categoryfaq";
+import { Categoryfaq } from "@reactedge/nextjs-adapter/components";
 import "./faq.css"
 
 interface FaqProps {

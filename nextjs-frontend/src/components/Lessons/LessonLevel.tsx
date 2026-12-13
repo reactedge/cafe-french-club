@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import Vocabularytrainer from "../reactedge/Vocabularytrainer";
+import { Vocabularytrainer } from "@reactedge/nextjs-adapter/components";
 import VocabularyGamePrompt from "./VocabularyGamePrompt";
 
 type LessonLevelProps = {

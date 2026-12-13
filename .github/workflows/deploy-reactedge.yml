@@ -37,33 +37,21 @@ jobs:
           import json
           from pathlib import Path
 
-          package = json.loads(Path("nextjs-frontend/package.json").read_text())
-          dependencies = {**package.get("dependencies", {}), **package.get("devDependencies", {})}
-          widget_prefix = "@reactedge/widget-"
-          widgets = {
-              name[len(widget_prefix):]
-              for name, version in dependencies.items()
-              if name.startswith(widget_prefix)
-              and version.startswith("file:../reactedge/release/source/")
-          }
-          if not widgets:
-              raise SystemExit("No local ReactEdge widget dependencies found")
-
           root = Path("reactedge")
           site = root / "frenchtutor"
-          source = root / "release/source"
-          artifacts = [root / "registry.json", *source.glob("react-shared@*.iife.js")]
+          source = site / "release/source"
+          artifacts = [site / "registry.json", *source.glob("react-shared@*.iife.js")]
+          widgets = set()
+          for manifest_path in sorted((site / "manifests").glob("*.json")):
+              manifest = json.loads(manifest_path.read_text())
+              widgets.add(manifest.get("widget") or manifest_path.stem)
+              artifacts.extend([manifest_path, site / "ssr" / manifest_path.stem])
 
           for widget in sorted(widgets):
               release = source / widget
-              if not release.is_dir():
-                  raise SystemExit(f"Missing release directory for {widget}: {release}")
+              if not (release / "index.js").is_file():
+                  raise SystemExit(f"Missing ReactEdge module for {widget}: {release}/index.js")
               artifacts.extend([release, site / "contracts" / widget, site / "assets" / widget])
-
-          for manifest_path in sorted((site / "manifests").glob("*.json")):
-              manifest = json.loads(manifest_path.read_text())
-              if (manifest.get("widget") or manifest_path.stem) in widgets:
-                  artifacts.extend([manifest_path, site / "ssr" / manifest_path.stem])
 
           for artifact in artifacts:
               if artifact.exists():

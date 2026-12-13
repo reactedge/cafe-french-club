@@ -1,5 +1,5 @@
 import { Card, CardHeader, CardContent } from "@/components/ui/card";
-import ContactUs from "./reactedge/ContactUs";
+import { ContactUs } from "@reactedge/nextjs-adapter/components";
 
 export default function TeachWithUs() {
     return (
