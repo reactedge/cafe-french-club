@@ -1,5 +1,4 @@
-import Usp from "@/components/reactedge/Usp";
-import Megamenu from "@/components/reactedge/Megamenu";
+import { Usp, Megamenu } from "@reactedge/nextjs-adapter/components";
 import Image from "next/image";
 import Link from "next/link";
 

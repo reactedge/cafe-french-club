@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import {AssetsReader} from "@/reactedge/Model/RegistryReader/AssetsReader";
+import { AssetsReader } from "@reactedge/nextjs-adapter/server";
 
 export async function GET(
     _: Request,
