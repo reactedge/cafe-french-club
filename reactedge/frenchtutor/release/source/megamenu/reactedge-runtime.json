@@ -1,0 +1,18 @@
+{
+  "integrations": {
+    "magentoGraphql": {
+      "api": "http://localhost:3000/graphql"
+    },
+    "intentApi": {
+      "baseUrl": "http://localhost:8000"
+    },
+    "cloudflare": {
+      "siteKey": "0x4AAAAAACIE8OqQC3iwDaZh"
+    }
+  },
+  "context": {
+    "storeCode": "trader",
+    "sku": "WJ12",
+    "category": "tops-men"
+  }
+}
