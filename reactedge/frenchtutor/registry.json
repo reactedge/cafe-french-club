@@ -65,5 +65,12 @@
     "ssr": {
       "strategy": "static"
     }
+  },
+  "sellerfinder": {
+    "active": true,
+    "contract": "default.json",
+    "ssr": {
+      "strategy": "static"
+    }
   }
 }

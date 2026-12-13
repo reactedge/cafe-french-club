@@ -1,6 +1,4 @@
-import { Widget as mount } from "./widget.js";
+import { createWidget } from "@reactedge/browser-widget";
+import "./widget-categoryfaq@0.0.3.iife.js";
 
-// The static preview differs from the interactive widget's initial markup.
-export function Widget(options) {
-    return mount({ ...options, hydrate: false });
-}
+export const Widget = createWidget("categoryfaq");

@@ -30,7 +30,7 @@
                 "image": {
                     "src": "/media/navigation/solar-installation.webp",
                     "alt": "Solar panels installed on a house in Dorset",
-                    "position": "right",
+                    "position": "left",
                     "href": "/products-we-install",
                     "label": "Explore the products we install"
                 }

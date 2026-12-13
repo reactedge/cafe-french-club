@@ -1,7 +1,7 @@
 # ReactEdge in Café French Club
 
 The site uses `@reactedge/nextjs-adapter@0.6.0` for the menu, USP carousel,
-FAQ, contact forms and VocabularyTrainer. This version already exports
+FAQ, contact forms, SellerFinder and VocabularyTrainer. This version already exports
 `Vocabularytrainer` and resolves the four instances below.
 
 ## Review the migration
@@ -26,6 +26,14 @@ All four manifests select the same `vocabularytrainer` bundle. The provider
 reads `NEXT_PUBLIC_VOCABULARY_URL` at build time. Use an address the visitor's
 browser can reach and allow the site origin in the vocabulary API's
 `FRONTEND_URL`. Contact forms use `NEXT_PUBLIC_CLOUDFLARE_KEY`.
+
+## SellerFinder
+
+The home page uses `ReactEdgeWidget` with the `sellerfinder` manifest alongside
+the seasonal offers. Set `NEXT_PUBLIC_GOOGLE_API_KEY` before building to
+enable the map and postcode search. Without a key, the page renders a
+collapsible list from the same manifest. Keep credentials out of release
+files. The adapter supplies the browser key through the Google Maps integration.
 
 ## Run and verify locally
 
@@ -62,11 +70,10 @@ It checks for `release/source/<widget>/index.js` before transfer. Keep the
 store registry, manifests, release modules and public CSS in sync. Rebuild
 after adding a widget so the generated `.reactedge/loaders.js` includes it.
 
-The browser IIFE alone cannot supply the adapter's named `Widget` export.
-Generate the ES module from the matching widget revision with its
-`vite.npm.config.ts`. For USP and VocabularyTrainer, copy the resulting
-`index.js` directly. For megamenu, categoryfaq and contactus, save it as
-`widget.js` and preserve the small `index.js` wrapper. These widgets render
-different markup for their static preview and initial interactive view.
-The wrappers pass `hydrate: false` so React replaces the preview on mount.
-Revisit this workaround when those render paths match.
+Keep each release's `index.js` when refreshing browser bundles. Update its
+import to the filename in the new manifest. The shared helper in
+`nextjs-frontend/src/lib/browser-widget.js` supplies React to the browser
+bundle and adapts its `mount` function to the adapter's `Widget` export.
+Keep SellerFinder's SSR HTML empty because its release only renders in
+the browser. Check the home page for a working tutor list and verify that
+a postcode search filters the results when Maps is configured.

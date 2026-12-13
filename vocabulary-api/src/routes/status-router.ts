@@ -1,5 +1,6 @@
 import type {Application, Request, Response} from 'express';
 import express from 'express';
+import {config} from '../config';
 import {corsOptions} from '../lib/cors-setup';
 import {createRouteOperationMiddleware} from '../observability/request-operation-middleware';
 import type {Operation} from '../observability/operation';
@@ -8,7 +9,7 @@ export function setupStatusRoutes(app: Application): void {
     const router = express.Router();
     router.use('/status', corsOptions());
     router.get('/status', createRouteOperationMiddleware('vocabularytrainer.status'), status);
-    app.use(router);
+    app.use(config.route.servicePrefix, router);
 }
 
 function status(_req: Request, res: Response): void {

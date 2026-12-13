@@ -1,5 +1,6 @@
+import SellerFinder from "@/components/SellerFinder";
 import Link from "next/link";
-import { Gift, Sparkles } from "lucide-react";
+import { Gift, MapPin, Sparkles } from "lucide-react";
 
 import {
     Card,
@@ -51,7 +52,7 @@ function VoucherOptions({
                     return (
                         <li
                             key={sessions}
-                            className="rounded-lg border p-3 text-center"
+                            className="rounded-lg border px-1 py-3 text-center"
                         >
                             <p className={`text-2xl font-semibold ${colour}`}>
                                 £{price}
@@ -91,11 +92,11 @@ export default function SeasonalOffers() {
 
                 <p className="text-muted-foreground">
                     Give the gift of French this Christmas or
-                    make learning French your New Year's resolution.
+                    make learning French your New Year’s resolution.
                 </p>
             </header>
 
-            <div className="grid gap-6 md:grid-cols-2">
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
 
                 <article aria-labelledby="christmas-offer-title">
                     <Card className="h-full">
@@ -209,6 +210,25 @@ export default function SeasonalOffers() {
                     </Card>
                 </article>
 
+                <article
+                    aria-labelledby="tutor-finder-title"
+                    className="min-w-0 md:col-span-2 lg:col-span-1"
+                >
+                    <Card className="h-full">
+                        <CardHeader>
+                            <MapPin className="size-8 text-accent" aria-hidden="true" />
+                            <p className="text-sm font-medium uppercase tracking-widest text-accent">
+                                Tutor finder
+                            </p>
+                            <h3 id="tutor-finder-title" className="text-2xl font-semibold">
+                                Find a French tutor near you
+                            </h3>
+                        </CardHeader>
+                        <CardContent className="max-h-[36rem] overflow-y-auto">
+                            <SellerFinder />
+                        </CardContent>
+                    </Card>
+                </article>
             </div>
         </section>
     );
