@@ -1,7 +1,7 @@
 module.exports = {
     apps: [
         {
-            name: "reactedge-frontend",
+            name: "french-tutor-frontend",
             cwd: "/var/www/french-tutor/nextjs-frontend",
             script: "npm",
             interpreter: "none",
