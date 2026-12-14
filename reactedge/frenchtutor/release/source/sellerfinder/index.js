@@ -4,7 +4,7 @@
 * version: 0.0.4
 * repository: git@github.com:reactedge/widget-sellerfinder.git
 * tag: unknown
-* commit: ec0be18d756f47bb6bb1f481dbe9dd268e19aaac
+* commit: d4dedf8a31c6a76d090d93cea25b5fb046e615fa
 * dirty: true
 */
 import e, { Children as t, PureComponent as n, cloneElement as r, createContext as i, createRef as a, isValidElement as o, memo as s, useContext as c, useEffect as l, useMemo as u, useRef as d, useState as f } from "react";
