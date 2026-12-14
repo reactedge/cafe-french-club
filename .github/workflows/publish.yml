@@ -77,6 +77,6 @@ jobs:
 
             pnpm install --frozen-lockfile
             pnpm run build
-            pm2 startOrRestart ecosystem.config.cjs --only nextjs-frontend --update-env
+            pm2 startOrRestart ecosystem.config.cjs --only french-tutor-frontend --update-env
             pm2 save
           EOF
