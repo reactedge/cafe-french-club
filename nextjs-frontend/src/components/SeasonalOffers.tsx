@@ -1,4 +1,4 @@
-import SellerFinder from "@/components/SellerFinder";
+import { ReactEdgeWidget } from "@reactedge/nextjs-adapter/components";
 import Link from "next/link";
 import { Gift, MapPin, Sparkles } from "lucide-react";
 
@@ -225,7 +225,7 @@ export default function SeasonalOffers() {
                             </h3>
                         </CardHeader>
                         <CardContent className="max-h-[36rem] overflow-y-auto">
-                            <SellerFinder />
+                            <ReactEdgeWidget widgetInstance="sellerfinder" />
                         </CardContent>
                     </Card>
                 </article>

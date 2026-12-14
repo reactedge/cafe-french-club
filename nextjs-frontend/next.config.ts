@@ -11,10 +11,7 @@ export default async function nextConfig(): Promise<NextConfig> {
     },
     turbopack: {
       root: path.resolve(process.cwd(), ".."),
-      resolveAlias: {
-        ...widgetAliases(),
-        "@reactedge/browser-widget": "./src/lib/browser-widget.js",
-      },
+      resolveAlias: widgetAliases(),
       rules: {
         "*.css": {
           loaders: ["@tailwindcss/turbopack"],
