@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ReactEdgeWidget } from "@reactedge/nextjs-adapter/components";
 import { AssetsReader } from "@reactedge/nextjs-adapter/server";
 
@@ -14,6 +15,9 @@ export default async function SellerFinder() {
         <summary className="cursor-pointer font-semibold">
           {collapsedListingLabel} ({sellers.length})
         </summary>
+        <Link href="/tutor-landing" className="mt-3 inline-block underline underline-offset-4">
+          About this tutor finder preview
+        </Link>
         <ul className="mt-3 grid gap-2">
           {sellers.map(({ id, name, category }: Seller) => (
             <li key={id}>{name} · {category}</li>
