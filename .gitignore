@@ -1,0 +1,12 @@
+.idea/
+.vscode/
+node_modules/
+.next/
+dist/
+.env
+.env.*
+!.env.sample
+!.env.example
+*.log
+/nextjs-frontend/public/reactedge/
+/reactedge/trader/release/source/*/reactedge-runtime.json
