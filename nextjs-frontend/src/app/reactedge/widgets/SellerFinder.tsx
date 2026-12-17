@@ -7,7 +7,7 @@ import { mapRuntime } from "../runtime";
 import WidgetHost from "@/app/reactedge/WidgetHost";
 
 export default function SellerFinder() {
-  const preview = <SellerFinderSSR data={contract.data} />;
+  const preview = <SellerFinderSSR label="French tutors" data={contract.data} />;
   if (!mapRuntime) return preview;
 
   return (
