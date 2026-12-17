@@ -15,7 +15,7 @@ Inspect the installed version, exports, required integrations and actual initial
 | --- | --- |
 | Registry, generated loaders and manifest lookup | Import the npm module in its wrapper. Select contracts explicitly from `frenchtutor/contracts` by a typed variant or level. Pass exported data unchanged. Fix bad URLs and duplicate IDs at the source. |
 | Entity-specific bootstrap and server resource resolution | Select data in the server wrapper where possible. `widgets/CategoryFaq.tsx` sends only one page's questions to the client. Pass the same data to preview and widget. |
-| SSR HTML and hydration | Use the package React export or a named SSR child. The old `frenchtutor/ssr` output files and adapter API routes are unused. Avoid raw HTML injection. |
+| SSR HTML and hydration | Expose views through `ssr/index.ts`. Put custom JSX in `ssr/<WidgetName>SSR.tsx` and pass typed data from the wrapper. Re-export existing package views when available. The old `frenchtutor/ssr` output files and adapter API routes are unused. Avoid raw HTML injection. |
 | Provider and getRuntime | Define public integration settings in `runtime.ts` with static Next.js environment references. Pass only the integrations required by the widget. Keep credentials and proxy logic on the server. |
 | Package styles and shadow CSS | Import package CSS before overrides in `styles.css`, loaded once by the layout. SellerFinder and VocabularyTrainer install their own shadow styles. |
 | WidgetClient, instance keys and mount switch | Use `WidgetHost.tsx` for packages with imperative mounts. Key the host or parent when a variant changes. Use `?reactedge_mount=0` to inspect previews without these mounts. |
@@ -23,7 +23,7 @@ Inspect the installed version, exports, required integrations and actual initial
 
 ## Choose the rendering path
 
-- When `WidgetComponent` renders and handles interaction, use it directly as in `widgets/Usp.tsx`. React manages hydration. The imperative mount switch does not affect this path.
+- When `WidgetComponent` renders and handles interaction, use it as the shared view as in `widgets/Usp.tsx`. React manages hydration. The imperative mount switch does not affect this path.
 - When the export only renders a preview, place it inside `WidgetHost` as in `widgets/MegaMenu.tsx`.
 - When the package only exports `Widget`, or its React export ignores bootstrap, provide a named SSR child. CategoryFAQ 0.0.3 needs native disclosures. ContactUs needs disabled preview fields. Preserve a usable fallback for missing Maps or vocabulary configuration.
 

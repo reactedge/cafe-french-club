@@ -1,7 +1,8 @@
 "use client";
 
+import { MegaMenuSSR } from "../ssr";
 import WidgetHost from "@/app/reactedge/WidgetHost";
-import { Widget, WidgetComponent } from "@reactedge/megamenu";
+import { Widget } from "@reactedge/megamenu";
 import contract from "@/app/reactedge/frenchtutor/contracts/megamenu/default.json";
 import bootstrap from "@/app/reactedge/frenchtutor/contracts/megamenu/data.json";
 
@@ -13,7 +14,7 @@ export default function MegaMenu() {
         options={{ contract, bootstrap }}
         readySelector=".megamenu"
       >
-        <WidgetComponent contract={contract} bootstrap={bootstrap} />
+        <MegaMenuSSR contract={contract} bootstrap={bootstrap} />
       </WidgetHost>
     </nav>
   );

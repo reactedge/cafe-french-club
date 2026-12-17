@@ -13,10 +13,8 @@ after editing their JSON contracts under `nextjs-frontend/src/app/reactedge/fren
   the built-in tutor list. Set `NEXT_PUBLIC_GOOGLE_API_KEY` before building.
 - `@reactedge/vocabularytrainer` mounts in a shadow root with its own styles.
   The four instances below use JSON files in `vocabularytrainer`.
-- The header imports `WidgetComponent` directly from `@reactedge/usp` in
-`nextjs-frontend/src/app/reactedge/widgets/Usp.tsx`. The layout imports the
-package stylesheet before the site overrides. Edit the slides and timing in
-`nextjs-frontend/src/app/reactedge/frenchtutor/contracts/usp/default.json` and rebuild the frontend.
+- USP uses the package's `WidgetComponent` for both rendering and interaction.
+  Edit the slides and timing in `usp/default.json` and rebuild the frontend.
 
 ## Integration boundary
 
@@ -32,10 +30,11 @@ control of content, instance selection and public configuration.
 
 ## Initial HTML
 
-USP renders directly with its React component. MegaMenu uses its package
-preview. The site renders FAQ disclosures, contact fields, the tutor list and
-vocabulary previews from the contracts. Each lesson also has a sample
-translation in `VocabularyTrainer.tsx` that works without JavaScript.
+The entry point for all six views is `src/app/reactedge/ssr/index.ts`.
+It re-exports the package views for USP and MegaMenu. The four local
+components in `ssr/` take typed props from `widgets/` and render the FAQ
+disclosures, contact fields, tutor list and vocabulary exercises.
+The wrappers select the contracts and handle client mounting.
 
 The previews use the contracts directly. The generated JSON files under
 `frenchtutor/ssr/` are unused. MegaMenu passes URLs through unchanged.
