@@ -2,4 +2,5 @@ allowBuilds:
   sharp: false
   unrs-resolver: false
 minimumReleaseAgeExclude:
+  - '@reactedge/contactus@0.3.7'
   - '@reactedge/nextjs-adapter@0.6.0'

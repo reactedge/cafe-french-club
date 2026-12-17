@@ -1,8 +1,13 @@
 # ReactEdge in Café French Club
 
 The site uses `@reactedge/nextjs-adapter@0.6.0` for the menu, USP carousel,
-FAQ, contact forms and VocabularyTrainer. This version already exports
+FAQ, tutor finder and VocabularyTrainer. This version already exports
 `Vocabularytrainer` and resolves the four instances below.
+
+The two enquiry forms import `@reactedge/contactus@0.3.7` directly through
+`src/components/ContactUs.tsx`. The contact page uses `contactus/default.json`
+and tutor applications use `contactus/becometutor.json` under
+`reactedge/frenchtutor/contracts/`. Both post to `/api/send/message`.
 
 ## Review the migration
 
@@ -65,7 +70,7 @@ after adding a widget so the generated `.reactedge/loaders.js` includes it.
 The browser IIFE alone cannot supply the adapter's named `Widget` export.
 Generate the ES module from the matching widget revision with its
 `vite.npm.config.ts`. For USP and VocabularyTrainer, copy the resulting
-`index.js` directly. For megamenu, categoryfaq and contactus, save it as
+`index.js` directly. For megamenu and categoryfaq, save it as
 `widget.js` and preserve the small `index.js` wrapper. These widgets render
 different markup for their static preview and initial interactive view.
 The wrappers pass `hydrate: false` so React replaces the preview on mount.

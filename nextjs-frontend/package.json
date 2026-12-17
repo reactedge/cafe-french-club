@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@next/third-parties": "^16.4.6",
+    "@reactedge/contactus": "0.3.7",
     "@reactedge/nextjs-adapter": "0.6.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
