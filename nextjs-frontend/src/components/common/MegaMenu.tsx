@@ -2,8 +2,8 @@
 
 import WidgetHost from "./WidgetHost";
 import { Widget, WidgetComponent, type MenuItem } from "@reactedge/megamenu";
-import contract from "../../../../reactedge/frenchtutor/contracts/megamenu/default.json";
-import items from "../../../../reactedge/frenchtutor/contracts/megamenu/data.json";
+import contract from "@/app/reactedge/frenchtutor/contracts/megamenu/default.json";
+import items from "@/app/reactedge/frenchtutor/contracts/megamenu/data.json";
 
 function prepareItem(item: MenuItem): MenuItem {
   // The store export contains local URLs and reuses an ID for two lesson links.

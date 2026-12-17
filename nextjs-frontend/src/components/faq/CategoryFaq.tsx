@@ -1,7 +1,7 @@
 "use client";
 
 import { Widget } from "@reactedge/categoryfaq";
-import contract from "../../../../reactedge/frenchtutor/contracts/categoryfaq/default.json";
+import contract from "@/app/reactedge/frenchtutor/contracts/categoryfaq/default.json";
 import WidgetHost from "../common/WidgetHost";
 
 type Question = { question: string; answer: string };

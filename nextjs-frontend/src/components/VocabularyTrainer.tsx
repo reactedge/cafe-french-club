@@ -1,10 +1,10 @@
 "use client";
 
 import { Widget } from "@reactedge/vocabularytrainer";
-import random from "../../../reactedge/frenchtutor/contracts/vocabularytrainer/random.json";
-import beginner from "../../../reactedge/frenchtutor/contracts/vocabularytrainer/beginner.json";
-import intermediate from "../../../reactedge/frenchtutor/contracts/vocabularytrainer/intermediate.json";
-import advanced from "../../../reactedge/frenchtutor/contracts/vocabularytrainer/advanced.json";
+import random from "@/app/reactedge/frenchtutor/contracts/vocabularytrainer/random.json";
+import beginner from "@/app/reactedge/frenchtutor/contracts/vocabularytrainer/beginner.json";
+import intermediate from "@/app/reactedge/frenchtutor/contracts/vocabularytrainer/intermediate.json";
+import advanced from "@/app/reactedge/frenchtutor/contracts/vocabularytrainer/advanced.json";
 import WidgetHost from "./common/WidgetHost";
 
 const contracts = { random, beginner, intermediate, advanced };

@@ -9,7 +9,7 @@ function page(name) {
 }
 
 function data(name) {
-  const path = `../../reactedge/frenchtutor/contracts/${name}.json`;
+  const path = `../src/app/reactedge/frenchtutor/contracts/${name}.json`;
   return JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 }
 

@@ -41,7 +41,7 @@ declare module "@reactedge/megamenu" {
 declare module "@reactedge/sellerfinder" {
   export function Widget(options: {
     container: HTMLElement;
-    contract: typeof import("../../../reactedge/frenchtutor/contracts/sellerfinder/default.json");
+    contract: typeof import("@/app/reactedge/frenchtutor/contracts/sellerfinder/default.json");
     runtime: { integrations: { googleMaps: { apiKey: string } } };
   }): void;
 }
@@ -49,7 +49,7 @@ declare module "@reactedge/sellerfinder" {
 declare module "@reactedge/contactus" {
   export function Widget(options: {
     container: HTMLElement;
-    contract: typeof import("../../../reactedge/frenchtutor/contracts/contactus/default.json");
+    contract: typeof import("@/app/reactedge/frenchtutor/contracts/contactus/default.json");
     runtime: { integrations: { cloudflare: { siteKey: string } } };
   }): void;
 }

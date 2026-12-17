@@ -1,7 +1,7 @@
 "use client";
 
 import { Widget } from "@reactedge/sellerfinder";
-import contract from "../../../reactedge/frenchtutor/contracts/sellerfinder/default.json";
+import contract from "@/app/reactedge/frenchtutor/contracts/sellerfinder/default.json";
 import WidgetHost from "./common/WidgetHost";
 
 const apiKey = process.env.NEXT_PUBLIC_GOOGLE_API_KEY;

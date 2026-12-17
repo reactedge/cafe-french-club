@@ -1,7 +1,7 @@
 # ReactEdge in Café French Club
 
 The site imports six widgets directly from npm. Rebuild the frontend
-after editing their JSON contracts under `reactedge/frenchtutor/contracts`.
+after editing their JSON contracts under `nextjs-frontend/src/app/reactedge/frenchtutor/contracts`.
 
 - `@reactedge/categoryfaq` uses the questions in `categoryfaq/categories`.
   Pass them as `bootstrap` to `Widget`. Version 0.0.3 drops them in `WidgetComponent`.
@@ -16,7 +16,7 @@ after editing their JSON contracts under `reactedge/frenchtutor/contracts`.
 - The header imports `WidgetComponent` directly from `@reactedge/usp` in
 `nextjs-frontend/src/components/common/Usp.tsx`. The layout imports the
 package stylesheet before the site overrides. Edit the slides and timing in
-`reactedge/frenchtutor/contracts/usp/default.json` and rebuild the frontend.
+`nextjs-frontend/src/app/reactedge/frenchtutor/contracts/usp/default.json` and rebuild the frontend.
 
 ## Initial HTML
 
@@ -75,6 +75,6 @@ pnpm start
 
 ## Deployment
 
-The ReactEdge workflow syncs `reactedge/frenchtutor/contracts/` before
-the frontend build. Next.js bundles the imported JSON and pnpm installs
-the widget code and styles from the locked packages.
+The frontend sync includes `src/app/reactedge/` with the Next.js source.
+Next.js bundles imported JSON during the build. The files under this folder
+do not define HTTP routes. No separate ReactEdge transfer is required.

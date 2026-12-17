@@ -1,8 +1,8 @@
 "use client";
 
 import { Widget } from "@reactedge/contactus";
-import contact from "../../../reactedge/frenchtutor/contracts/contactus/default.json";
-import tutor from "../../../reactedge/frenchtutor/contracts/contactus/becometutor.json";
+import contact from "@/app/reactedge/frenchtutor/contracts/contactus/default.json";
+import tutor from "@/app/reactedge/frenchtutor/contracts/contactus/becometutor.json";
 import WidgetHost from "./common/WidgetHost";
 
 const contracts = { contact, tutor };
