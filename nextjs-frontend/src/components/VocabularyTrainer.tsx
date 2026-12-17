@@ -5,7 +5,7 @@ import random from "@/app/reactedge/frenchtutor/contracts/vocabularytrainer/rand
 import beginner from "@/app/reactedge/frenchtutor/contracts/vocabularytrainer/beginner.json";
 import intermediate from "@/app/reactedge/frenchtutor/contracts/vocabularytrainer/intermediate.json";
 import advanced from "@/app/reactedge/frenchtutor/contracts/vocabularytrainer/advanced.json";
-import WidgetHost from "./common/WidgetHost";
+import WidgetHost from "@/app/reactedge/WidgetHost";
 
 const contracts = { random, beginner, intermediate, advanced };
 const practice = {
@@ -14,10 +14,11 @@ const practice = {
   advanced: { label: "Advanced", english: "so long as", french: "du moment que" },
 };
 
-export default function VocabularyTrainer({ level = "random" }: { level?: keyof typeof contracts }) {
-  const baseUrl = process.env.NEXT_PUBLIC_VOCABULARY_URL;
+type Level = keyof typeof contracts;
+
+function VocabularyTrainerSSR({ level }: { level: Level }) {
   const contract = contracts[level];
-  const preview = (
+  return (
     <section className="reactedge-vocabularytrainer vocabularytrainer space-y-4 rounded-xl border p-6 text-center">
       {level === "random" ? (
         <>
@@ -42,8 +43,12 @@ export default function VocabularyTrainer({ level = "random" }: { level?: keyof 
       )}
     </section>
   );
+}
 
-  if (!baseUrl) return preview;
+export default function VocabularyTrainer({ level = "random" }: { level?: Level }) {
+  const baseUrl = process.env.NEXT_PUBLIC_VOCABULARY_URL;
+  const contract = contracts[level];
+  if (!baseUrl) return <VocabularyTrainerSSR level={level} />;
 
   return (
     <WidgetHost
@@ -55,7 +60,7 @@ export default function VocabularyTrainer({ level = "random" }: { level?: keyof 
         runtime: { integrations: { vocabularytrainerApi: { baseUrl } } },
       })}
     >
-      {preview}
+      <VocabularyTrainerSSR level={level} />
     </WidgetHost>
   );
 }

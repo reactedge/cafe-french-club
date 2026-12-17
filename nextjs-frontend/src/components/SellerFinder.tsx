@@ -2,13 +2,13 @@
 
 import { Widget } from "@reactedge/sellerfinder";
 import contract from "@/app/reactedge/frenchtutor/contracts/sellerfinder/default.json";
-import WidgetHost from "./common/WidgetHost";
+import WidgetHost from "@/app/reactedge/WidgetHost";
 
 const apiKey = process.env.NEXT_PUBLIC_GOOGLE_API_KEY;
 const { sellers, collapsedListingLabel } = contract.data;
 
-export default function SellerFinder() {
-  const listing = (
+function SellerFinderSSR() {
+  return (
     <section className="reactedge-sellerfinder" aria-label="French tutors">
       <details className="sellerListing">
         <summary className="cursor-pointer font-semibold">
@@ -26,8 +26,10 @@ export default function SellerFinder() {
       </details>
     </section>
   );
+}
 
-  if (!apiKey) return listing;
+export default function SellerFinder() {
+  if (!apiKey) return <SellerFinderSSR />;
 
   return (
     <WidgetHost
@@ -38,7 +40,7 @@ export default function SellerFinder() {
         runtime: { integrations: { googleMaps: { apiKey } } },
       })}
     >
-      {listing}
+      <SellerFinderSSR />
     </WidgetHost>
   );
 }

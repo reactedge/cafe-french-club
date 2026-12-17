@@ -25,7 +25,11 @@ preview. The site renders FAQ disclosures, contact fields, the tutor list and
 vocabulary previews from the contracts. Each lesson also has a sample
 translation in `VocabularyTrainer.tsx` that works without JavaScript.
 
-`WidgetHost` keeps the preview visible until the interactive package renders
+The previews use the contracts directly. The generated JSON files under
+`frenchtutor/ssr/` are unused. MegaMenu passes URLs through unchanged.
+Use site-relative paths for internal links in the exported menu data.
+
+`src/app/reactedge/WidgetHost.tsx` keeps the preview visible until the interactive package renders
 its content. Contact fields stay disabled in the preview because sending
 requires client-side verification. Maps and timed games also need JavaScript.
 

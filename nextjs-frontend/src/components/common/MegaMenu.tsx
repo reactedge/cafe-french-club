@@ -1,17 +1,15 @@
 "use client";
 
-import WidgetHost from "./WidgetHost";
+import WidgetHost from "@/app/reactedge/WidgetHost";
 import { Widget, WidgetComponent, type MenuItem } from "@reactedge/megamenu";
 import contract from "@/app/reactedge/frenchtutor/contracts/megamenu/default.json";
 import items from "@/app/reactedge/frenchtutor/contracts/megamenu/data.json";
 
 function prepareItem(item: MenuItem): MenuItem {
-  // The store export contains local URLs and reuses an ID for two lesson links.
-  const url = item.url.replace(/^http:\/\/localhost:3000\//, "/");
+  // Two lesson links share an ID in the store export. Keep sibling keys unique.
   return {
     ...item,
-    id: `${item.id}:${url}`,
-    url,
+    id: `${item.id}:${item.url}`,
     children: item.children.map(prepareItem),
   };
 }

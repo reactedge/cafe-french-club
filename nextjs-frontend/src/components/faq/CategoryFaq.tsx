@@ -2,7 +2,7 @@
 
 import { Widget } from "@reactedge/categoryfaq";
 import contract from "@/app/reactedge/frenchtutor/contracts/categoryfaq/default.json";
-import WidgetHost from "../common/WidgetHost";
+import WidgetHost from "@/app/reactedge/WidgetHost";
 
 type Question = { question: string; answer: string };
 
@@ -13,20 +13,26 @@ export default function CategoryFaq({ questions }: { questions: Question[] }) {
       mount={(container) => Widget({ container, contract, bootstrap: questions })}
       readySelector=".categoryfaq__list"
     >
-      <div className="reactedge-categoryfaq">
-        <section className="categoryfaq">
-          <ul className="categoryfaq__list">
-            {questions.map(({ question, answer }) => (
-              <li key={question} className="categoryfaq__item">
-                <details>
-                  <summary>{question}</summary>
-                  <p className="categoryfaq__answer">{answer}</p>
-                </details>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
+      <CategoryFaqSSR questions={questions} />
     </WidgetHost>
+  );
+}
+
+function CategoryFaqSSR({ questions }: { questions: Question[] }) {
+  return (
+    <div className="reactedge-categoryfaq">
+      <section className="categoryfaq">
+        <ul className="categoryfaq__list">
+          {questions.map(({ question, answer }) => (
+            <li key={question} className="categoryfaq__item">
+              <details>
+                <summary>{question}</summary>
+                <p className="categoryfaq__answer">{answer}</p>
+              </details>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
   );
 }
