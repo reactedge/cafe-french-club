@@ -1,5 +1,5 @@
-import MegaMenu from "./MegaMenu";
-import Usp from "./Usp";
+import MegaMenu from "@/app/reactedge/widgets/MegaMenu";
+import Usp from "@/app/reactedge/widgets/Usp";
 import Image from "next/image";
 import Link from "next/link";
 

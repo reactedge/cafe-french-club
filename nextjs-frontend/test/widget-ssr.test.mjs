@@ -13,12 +13,25 @@ function data(name) {
   return JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 }
 
+test("menu siblings have unique keys in the exported data", () => {
+  function checkItems(items) {
+    assert.equal(new Set(items.map(item => item.id)).size, items.length);
+    for (const item of items) checkItems(item.children);
+  }
+  checkItems(data("megamenu/data"));
+});
+
 test("all pages contain the carousel and menu links", () => {
   const slides = data("usp/default").data.slides;
+  const links = data("megamenu/data").flatMap(item =>
+    item.children.length ? item.children.map(child => child.url) : [item.url]
+  );
   for (const name of ["index", "lessons", "culture", "contact", "teach-with-us", "privacy", "tutor-landing"]) {
     const html = page(name);
     assert.equal(html.match(/data-usp-slide=/g)?.length, slides.length, name);
-    assert.match(html, /<nav[^>]*>.*?href="\/lessons#beginner".*?<\/nav>/s);
+    const menu = html.match(/<nav aria-label="Main navigation">.*?<\/nav>/s)?.[0];
+    assert.ok(menu, name);
+    for (const url of links) assert.ok(menu.includes(`href="${url}"`), `${name} missing ${url}`);
   }
 });
 

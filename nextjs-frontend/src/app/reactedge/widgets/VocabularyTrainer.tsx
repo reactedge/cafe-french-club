@@ -5,6 +5,7 @@ import random from "@/app/reactedge/frenchtutor/contracts/vocabularytrainer/rand
 import beginner from "@/app/reactedge/frenchtutor/contracts/vocabularytrainer/beginner.json";
 import intermediate from "@/app/reactedge/frenchtutor/contracts/vocabularytrainer/intermediate.json";
 import advanced from "@/app/reactedge/frenchtutor/contracts/vocabularytrainer/advanced.json";
+import { vocabularyRuntime } from "../runtime";
 import WidgetHost from "@/app/reactedge/WidgetHost";
 
 const contracts = { random, beginner, intermediate, advanced };
@@ -46,19 +47,15 @@ function VocabularyTrainerSSR({ level }: { level: Level }) {
 }
 
 export default function VocabularyTrainer({ level = "random" }: { level?: Level }) {
-  const baseUrl = process.env.NEXT_PUBLIC_VOCABULARY_URL;
   const contract = contracts[level];
-  if (!baseUrl) return <VocabularyTrainerSSR level={level} />;
+  if (!vocabularyRuntime) return <VocabularyTrainerSSR level={level} />;
 
   return (
     <WidgetHost
       key={level}
       readySelector=".vocabularytrainer"
-      mount={(container) => Widget({
-        container,
-        contract,
-        runtime: { integrations: { vocabularytrainerApi: { baseUrl } } },
-      })}
+      widget={Widget}
+      options={{ contract, runtime: vocabularyRuntime }}
     >
       <VocabularyTrainerSSR level={level} />
     </WidgetHost>

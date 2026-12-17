@@ -14,9 +14,21 @@ after editing their JSON contracts under `nextjs-frontend/src/app/reactedge/fren
 - `@reactedge/vocabularytrainer` mounts in a shadow root with its own styles.
   The four instances below use JSON files in `vocabularytrainer`.
 - The header imports `WidgetComponent` directly from `@reactedge/usp` in
-`nextjs-frontend/src/components/common/Usp.tsx`. The layout imports the
+`nextjs-frontend/src/app/reactedge/widgets/Usp.tsx`. The layout imports the
 package stylesheet before the site overrides. Edit the slides and timing in
 `nextjs-frontend/src/app/reactedge/frenchtutor/contracts/usp/default.json` and rebuild the frontend.
+
+## Integration boundary
+
+Pages import wrappers from `@/app/reactedge/widgets`. The wrappers select contracts
+and previews. `runtime.ts` supplies public integrations and `styles.css` collects
+widget styles. Use `?reactedge_mount=0` to inspect the previews of widgets
+mounted by `WidgetHost`. USP remains a regular React component.
+
+A future shared adapter could own mounting, readiness, runtime injection and
+preview selection. Each widget package is the best place for its markup and
+CSS namespace because both change with the release. The site should keep
+control of content, instance selection and public configuration.
 
 ## Initial HTML
 

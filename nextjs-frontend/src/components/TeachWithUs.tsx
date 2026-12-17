@@ -1,5 +1,5 @@
 import { Card, CardHeader, CardContent } from "@/components/ui/card";
-import ContactUs from "./ContactUs";
+import ContactUs from "@/app/reactedge/widgets/ContactUs";
 
 export default function TeachWithUs() {
     return (

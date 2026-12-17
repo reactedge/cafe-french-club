@@ -1,4 +1,4 @@
-import SellerFinder from "./SellerFinder";
+import SellerFinder from "@/app/reactedge/widgets/SellerFinder";
 import Link from "next/link";
 import { Gift, MapPin, Sparkles } from "lucide-react";
 

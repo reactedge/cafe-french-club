@@ -2,9 +2,9 @@
 
 import { Widget } from "@reactedge/sellerfinder";
 import contract from "@/app/reactedge/frenchtutor/contracts/sellerfinder/default.json";
+import { mapRuntime } from "../runtime";
 import WidgetHost from "@/app/reactedge/WidgetHost";
 
-const apiKey = process.env.NEXT_PUBLIC_GOOGLE_API_KEY;
 const { sellers, collapsedListingLabel } = contract.data;
 
 function SellerFinderSSR() {
@@ -29,16 +29,13 @@ function SellerFinderSSR() {
 }
 
 export default function SellerFinder() {
-  if (!apiKey) return <SellerFinderSSR />;
+  if (!mapRuntime) return <SellerFinderSSR />;
 
   return (
     <WidgetHost
       readySelector=".sellerSearchForm"
-      mount={(container) => Widget({
-        container,
-        contract,
-        runtime: { integrations: { googleMaps: { apiKey } } },
-      })}
+      widget={Widget}
+      options={{ contract, runtime: mapRuntime }}
     >
       <SellerFinderSSR />
     </WidgetHost>

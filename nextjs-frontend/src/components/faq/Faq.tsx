@@ -3,19 +3,12 @@ import {
   CardHeader,
   CardContent,
 } from "@/components/ui/card";
-import CategoryFaq from "./CategoryFaq";
-import home from "@/app/reactedge/frenchtutor/contracts/categoryfaq/categories/home.json";
-import lessons from "@/app/reactedge/frenchtutor/contracts/categoryfaq/categories/lessons.json";
-import contact from "@/app/reactedge/frenchtutor/contracts/categoryfaq/categories/contact.json";
-import culture from "@/app/reactedge/frenchtutor/contracts/categoryfaq/categories/culture.json";
-import "./faq.css"
-
-const questions = { home, lessons, contact, culture };
+import CategoryFaq, { type FaqEntity } from "@/app/reactedge/widgets/CategoryFaq";
 
 interface FaqProps {
   title: string;
   description: string;
-  entityId: keyof typeof questions;
+  entityId: FaqEntity;
 }
 
 export default function Faq({ title, description, entityId }: FaqProps) {
@@ -41,7 +34,7 @@ export default function Faq({ title, description, entityId }: FaqProps) {
         </CardHeader>
 
         <CardContent>
-          <CategoryFaq key={entityId} questions={questions[entityId]} />
+          <CategoryFaq entityId={entityId} />
         </CardContent>
       </Card>
     </section>

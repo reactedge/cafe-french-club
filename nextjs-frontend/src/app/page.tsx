@@ -4,7 +4,7 @@ import Intro from "@/components/Intro";
 import AboutMe from "@/components/AboutMe";
 import SeasonalOffers from "@/components/SeasonalOffers";
 import LessonOffers from "@/components/LessonOffers";
-import VocabularyTrainer from "@/components/VocabularyTrainer";
+import VocabularyTrainer from "@/app/reactedge/widgets/VocabularyTrainer";
 import { Card, CardContent } from "@/components/ui/card";
 import Faq from "@/components/faq/Faq";
 

@@ -2,23 +2,32 @@
 
 import { useRef, useState, type ReactNode } from "react";
 
-type WidgetHostProps = {
-  mount: (container: HTMLDivElement) => void;
+type WidgetHostProps<Options extends object> = {
+  widget: (props: Options & { container: HTMLDivElement }) => void;
+  options: Options;
   readySelector: string;
   children: ReactNode;
 };
 
 // These packages create a separate React root. Keep the server content visible
 // until the widget has rendered its UI, including inside an open shadow root.
-export default function WidgetHost({ mount, readySelector, children }: WidgetHostProps) {
+export default function WidgetHost<Options extends object>({
+  widget, options, readySelector, children,
+}: WidgetHostProps<Options>) {
   const mounted = useRef<HTMLDivElement | null>(null);
   const [ready, setReady] = useState(false);
 
   function attach(container: HTMLDivElement | null) {
     if (!container || ready) return;
     if (mounted.current !== container) {
+      if (new URLSearchParams(window.location.search).get("reactedge_mount") === "0") return;
       mounted.current = container;
-      mount(container);
+      try {
+        widget({ ...options, container });
+      } catch (error) {
+        console.error("Failed to mount ReactEdge widget", error);
+        return;
+      }
     }
 
     const root = container.shadowRoot ?? container;

@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import "@reactedge/contactus/styles.css";
-import "@reactedge/categoryfaq/styles.css";
-import "@reactedge/megamenu/styles.css";
-import "@reactedge/usp/styles.css";
 import "./globals.css";
+import "./reactedge/styles.css";
 import Footer from "@/components/footer/Footer";
 import CookieConsent from "@/components/cookieconsent/CookieConsent";
 import { getSiteUrl } from "@/lib/site-config";

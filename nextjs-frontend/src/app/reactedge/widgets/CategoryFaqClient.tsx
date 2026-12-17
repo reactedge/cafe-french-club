@@ -6,11 +6,12 @@ import WidgetHost from "@/app/reactedge/WidgetHost";
 
 type Question = { question: string; answer: string };
 
-export default function CategoryFaq({ questions }: { questions: Question[] }) {
+export default function CategoryFaqClient({ questions }: { questions: Question[] }) {
   // WidgetComponent in 0.0.3 drops bootstrap, so render the same native disclosures here.
   return (
     <WidgetHost
-      mount={(container) => Widget({ container, contract, bootstrap: questions })}
+      widget={Widget}
+      options={{ contract, bootstrap: questions }}
       readySelector=".categoryfaq__list"
     >
       <CategoryFaqSSR questions={questions} />
@@ -18,6 +19,8 @@ export default function CategoryFaq({ questions }: { questions: Question[] }) {
   );
 }
 
+// A shared adapter could own this preview once the package exposes its
+// bootstrap-aware render function. Keep package class names inside this boundary.
 function CategoryFaqSSR({ questions }: { questions: Question[] }) {
   return (
     <div className="reactedge-categoryfaq">
