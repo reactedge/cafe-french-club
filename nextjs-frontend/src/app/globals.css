@@ -2,6 +2,10 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* Tailwind ignores package files unless their preview sources are registered. */
+@source "../../node_modules/@reactedge/sellerfinder/ssr.js";
+@source "../../node_modules/@reactedge/vocabularytrainer/ssr.js";
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

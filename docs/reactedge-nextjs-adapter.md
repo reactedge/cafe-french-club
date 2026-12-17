@@ -4,7 +4,7 @@ The site imports six widgets directly from npm. Rebuild the frontend
 after editing their JSON contracts under `nextjs-frontend/src/app/reactedge/frenchtutor/contracts`.
 
 - `@reactedge/categoryfaq` uses the questions in `categoryfaq/categories`.
-  Pass them as `bootstrap` to `Widget`. Version 0.0.3 drops them in `WidgetComponent`.
+  Pass them as `bootstrap` to both `WidgetComponent` and `Widget`.
 - `@reactedge/contactus` reads `contactus/default.json` for the contact form and
   `contactus/becometutor.json` for tutor applications. Both use `/api/send/message`.
 - `@reactedge/megamenu` mounts the interactive menu with `Widget`. It reads
@@ -31,10 +31,12 @@ control of content, instance selection and public configuration.
 ## Initial HTML
 
 The entry point for all six views is `src/app/reactedge/ssr/index.ts`.
-It re-exports the package views for USP and MegaMenu. The four local
-components in `ssr/` take typed props from `widgets/` and render the FAQ
-disclosures, contact fields, tutor list and vocabulary exercises.
-The wrappers select the contracts and handle client mounting.
+It re-exports `WidgetComponent` from each package’s `/ssr` entry point.
+The packages supply markup and TypeScript declarations. Wrappers select
+contracts and pass site content such as the tutor list label, lesson links
+and sample translations. The SellerFinder and VocabularyTrainer preview
+files are registered as Tailwind sources in `src/app/globals.css`.
+The wrappers handle client mounting.
 
 The previews use the contracts directly. The generated JSON files under
 `frenchtutor/ssr/` are unused. MegaMenu passes URLs through unchanged.

@@ -20,7 +20,7 @@ export default function ContactUs({ variant = "contact" }: { variant?: keyof typ
         options={{ contract, runtime: contactRuntime }}
         readySelector="[data-contact-form]"
       >
-        <ContactUsSSR data={contract.data} />
+        <ContactUsSSR contract={contract} />
       </WidgetHost>
       {siteKey && <div id="contactus-turnstile" />}
     </div>

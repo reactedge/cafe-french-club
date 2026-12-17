@@ -1,8 +1,6 @@
-export { default as CategoryFaqSSR } from "./CategoryFaqSSR";
-export { default as ContactUsSSR } from "./ContactUsSSR";
-export { default as SellerFinderSSR } from "./SellerFinderSSR";
-export { default as VocabularyTrainerSSR } from "./VocabularyTrainerSSR";
-
-// These packages supply their own markup. USP also handles client interaction.
-export { WidgetComponent as MegaMenuSSR } from "@reactedge/megamenu";
-export { WidgetComponent as UspView } from "@reactedge/usp";
+export { WidgetComponent as CategoryFaqSSR } from "@reactedge/categoryfaq/ssr";
+export { WidgetComponent as ContactUsSSR } from "@reactedge/contactus/ssr";
+export { WidgetComponent as MegaMenuSSR } from "@reactedge/megamenu/ssr";
+export { WidgetComponent as SellerFinderSSR } from "@reactedge/sellerfinder/ssr";
+export { WidgetComponent as UspView } from "@reactedge/usp/ssr";
+export { WidgetComponent as VocabularyTrainerSSR } from "@reactedge/vocabularytrainer/ssr";
