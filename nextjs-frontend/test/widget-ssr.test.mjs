@@ -59,3 +59,13 @@ test("both enquiry forms contain their fields before Turnstile loads", () => {
     assert.match(html, /<fieldset disabled/);
   }
 });
+
+
+test("Café uses the typed package previews", async () => {
+  const entries = readFileSync(new URL("../src/app/reactedge/ssr/index.ts", import.meta.url), "utf8");
+  for (const id of ["usp", "megamenu", "categoryfaq", "contactus", "sellerfinder", "vocabularytrainer"]) {
+    const path = `@reactedge/${id}/ssr`;
+    assert.ok(entries.includes(`from "${path}"`), path);
+    assert.equal(typeof (await import(path)).WidgetComponent, "function", path);
+  }
+});
