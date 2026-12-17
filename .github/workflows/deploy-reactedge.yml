@@ -1,4 +1,4 @@
-name: Sync French Tutor ReactEdge Artifacts
+name: Sync French Tutor ReactEdge Contracts
 
 on:
   workflow_call:
@@ -28,39 +28,8 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
 
-      - name: Sync ReactEdge artifacts
+      - name: Sync ReactEdge contracts
         run: |
-          artifact_list=$(mktemp)
-          trap 'rm -f "$artifact_list"' EXIT
-
-          python3 - > "$artifact_list" <<'PY'
-          import json
-          from pathlib import Path
-
-          root = Path("reactedge")
-          site = root / "frenchtutor"
-          source = site / "release/source"
-          artifacts = [site / "registry.json", *source.glob("react-shared@*.iife.js")]
-          widgets = set()
-          for manifest_path in sorted((site / "manifests").glob("*.json")):
-              manifest = json.loads(manifest_path.read_text())
-              widgets.add(manifest.get("widget") or manifest_path.stem)
-              artifacts.extend([manifest_path, site / "ssr" / manifest_path.stem])
-
-          for widget in sorted(widgets):
-              release = source / widget
-              if not (release / "index.js").is_file():
-                  raise SystemExit(f"Missing ReactEdge module for {widget}: {release}/index.js")
-              artifacts.extend([release, site / "contracts" / widget, site / "assets" / widget])
-
-          for artifact in artifacts:
-              if artifact.exists():
-                  print(artifact.relative_to(root))
-          PY
-
-          rsync -avz --recursive --no-owner --no-group \
-            --files-from="$artifact_list" \
-            --exclude='.git' \
-            --exclude='.env*' \
-            --exclude='node_modules/' \
-            reactedge/ "$SSH_USER@$SSH_HOST:/var/www/french-tutor/reactedge/"
+          rsync -avz --no-owner --no-group --relative \
+            reactedge/./frenchtutor/contracts/ \
+            "$SSH_USER@$SSH_HOST:/var/www/french-tutor/reactedge/"

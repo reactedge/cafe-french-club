@@ -8,28 +8,28 @@
             {
                 "id": "5",
                 "label": "Beginner French",
-                "url": "https://cafefrenchclub.co.uk/lessons#beginner",
+                "url": "/lessons#beginner",
                 "image": null,
                 "children": []
             },
             {
                 "id": "6",
                 "label": "Intermediate French",
-                "url": "https://cafefrenchclub.co.uk/lessons#intermediate",
+                "url": "/lessons#intermediate",
                 "image": null,
                 "children": []
             },
             {
                 "id": "7",
                 "label": "Advanced lessons",
-                "url": "https://cafefrenchclub.co.uk/lessons#advanced",
+                "url": "/lessons#advanced",
                 "image": null,
                 "children": []
             },
             {
                 "id": "7",
                 "label": "One-to-one lessons",
-                "url": "https://cafefrenchclub.co.uk/lessons#one-to-one",
+                "url": "/lessons#one-to-one",
                 "image": null,
                 "children": []
             }
@@ -38,21 +38,21 @@
     {
         "id": "3",
         "label": "French Culture",
-        "url": "https://cafefrenchclub.co.uk/culture",
+        "url": "/culture",
         "image": null,
         "children": []
     },
     {
         "id": "4",
         "label": "Contact",
-        "url": "https://cafefrenchclub.co.uk/contact",
+        "url": "/contact",
         "image": null,
         "children": []
     },
     {
         "id": "8",
         "label": "Teach with us",
-        "url": "https://cafefrenchclub.co.uk/teach-with-us",
+        "url": "/teach-with-us",
         "image": null,
         "children": []
     }

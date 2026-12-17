@@ -1,7 +1,7 @@
 import { Card, CardHeader, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { MessageCircle } from "lucide-react";
-import { ContactUs } from "@reactedge/nextjs-adapter/components";
+import ContactUs from "./ContactUs";
 
 export default function Contact() {
     return (

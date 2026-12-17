@@ -3,13 +3,19 @@ import {
   CardHeader,
   CardContent,
 } from "@/components/ui/card";
-import { Categoryfaq } from "@reactedge/nextjs-adapter/components";
+import CategoryFaq from "./CategoryFaq";
+import home from "../../../../reactedge/frenchtutor/contracts/categoryfaq/categories/home.json";
+import lessons from "../../../../reactedge/frenchtutor/contracts/categoryfaq/categories/lessons.json";
+import contact from "../../../../reactedge/frenchtutor/contracts/categoryfaq/categories/contact.json";
+import culture from "../../../../reactedge/frenchtutor/contracts/categoryfaq/categories/culture.json";
 import "./faq.css"
+
+const questions = { home, lessons, contact, culture };
 
 interface FaqProps {
   title: string;
   description: string;
-  entityId: string;
+  entityId: keyof typeof questions;
 }
 
 export default function Faq({ title, description, entityId }: FaqProps) {
@@ -35,7 +41,7 @@ export default function Faq({ title, description, entityId }: FaqProps) {
         </CardHeader>
 
         <CardContent>
-          <Categoryfaq entityId={entityId} />
+          <CategoryFaq key={entityId} questions={questions[entityId]} />
         </CardContent>
       </Card>
     </section>

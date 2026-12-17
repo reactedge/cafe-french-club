@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Vocabularytrainer } from "@reactedge/nextjs-adapter/components";
+import VocabularyTrainer from "@/components/VocabularyTrainer";
 import VocabularyGamePrompt from "./VocabularyGamePrompt";
 
 type LessonLevelProps = {
@@ -43,7 +43,7 @@ export default function LessonLevel({
                     <h4 className="font-serif text-2xl text-primary">{gameTitle}</h4>
                 </CardHeader>
                 <CardContent>
-                    <Vocabularytrainer widgetInstance={level} />
+                    <VocabularyTrainer level={level} />
                 </CardContent>
             </Card>
         </div>

@@ -2,4 +2,9 @@ allowBuilds:
   sharp: false
   unrs-resolver: false
 minimumReleaseAgeExclude:
-  - '@reactedge/nextjs-adapter@0.6.0'
+  - '@reactedge/categoryfaq@0.0.3'
+  - '@reactedge/contactus@0.3.7'
+  - '@reactedge/megamenu@1.0.5'
+  - '@reactedge/sellerfinder@0.0.9'
+  - '@reactedge/usp@2.1.9'
+  - '@reactedge/vocabularytrainer@0.0.5'

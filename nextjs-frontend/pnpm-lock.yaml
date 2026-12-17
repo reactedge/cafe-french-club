@@ -169,9 +169,24 @@ importers:
       '@next/third-parties':
         specifier: ^16.4.6
         version: 16.4.6(next@16.4.6(@babel/core@7.29.16(supports-color@7.2.0))(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
-      '@reactedge/nextjs-adapter':
-        specifier: 0.6.0
-        version: 0.6.0(next@16.4.6(@babel/core@7.29.16(supports-color@7.2.0))(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
+      '@reactedge/categoryfaq':
+        specifier: 0.0.3
+        version: 0.0.3(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@reactedge/contactus':
+        specifier: 0.3.7
+        version: 0.3.7(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@reactedge/megamenu':
+        specifier: 1.0.5
+        version: 1.0.5(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@reactedge/sellerfinder':
+        specifier: 0.0.9
+        version: 0.0.9(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@reactedge/usp':
+        specifier: 2.1.9
+        version: 2.1.9(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@reactedge/vocabularytrainer':
+        specifier: 0.0.5
+        version: 0.0.5(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -1408,11 +1423,41 @@ packages:
   '@radix-ui/rect@1.1.3':
     resolution: {integrity: sha512-JtyZR+mqgBibTo8xea3B6ZRmzZiM/YeVBtUkas6zMuXjAlfIFIW2FgqeM9eLyvEaYX66vr6DJMK+4U6LV0KhNw==}
 
-  '@reactedge/nextjs-adapter@0.6.0':
-    resolution: {integrity: sha512-kX58NOrpqPqGwW6FwV5wza2hJZjxFanFr4P94RxQWf/MQMeMRpyJBm7tn76I1lCkO8Tm5jxFLTaYuMbY8LQBZg==}
+  '@reactedge/categoryfaq@0.0.3':
+    resolution: {integrity: sha512-XImPxum8ab5p38SvrhW9wVYh+42yMKeRQA92vN3ntJVwyxRGMIJxUC/Yj4m7PMrpjxOdDX9hnOGMWhznY4WBaQ==}
     peerDependencies:
-      next: '>=16'
-      react: '>=19'
+      react: ^19.2.0
+      react-dom: ^19.2.0
+
+  '@reactedge/contactus@0.3.7':
+    resolution: {integrity: sha512-pdMB890HdpYkf/2/97xnoDINdAKstYDHUax/GHIzpK8+O0DCvA6LBAVCHZsyx+DUf7xR3nXKRzWvBtwaXXxInQ==}
+    peerDependencies:
+      react: ^19.2.0
+      react-dom: ^19.2.0
+
+  '@reactedge/megamenu@1.0.5':
+    resolution: {integrity: sha512-WlX8gWGBH/7vBHPqvQ6LsVne/E0vys6crEVqBoS4fIAIuZx+k+cFj/lLv+aqwWlTAC7ZFF4dsFeRIx7VKt9Niw==}
+    peerDependencies:
+      react: ^19.2.0
+      react-dom: ^19.2.0
+
+  '@reactedge/sellerfinder@0.0.9':
+    resolution: {integrity: sha512-AUvm+dFmy7UrYNfCEr1nEEH+fcS0PyZb3JJNN5JgqciCROXbH8Fnz7Xtx3tZBj968QzMlqd5tSzRJq1aD3X1fQ==}
+    peerDependencies:
+      react: ^19.2.0
+      react-dom: ^19.2.0
+
+  '@reactedge/usp@2.1.9':
+    resolution: {integrity: sha512-4ovWfQLQKLc1TioDpNA3KDJNSC6al0YfNYWq7SBhZLlcejALqIf2NsbV9y7FhQr8HOOOTHXb81P6rMVxdqZ6WA==}
+    peerDependencies:
+      react: ^19.2.0
+      react-dom: ^19.2.0
+
+  '@reactedge/vocabularytrainer@0.0.5':
+    resolution: {integrity: sha512-B6iLYf1rdLemlQRXEdBVDdyjiTBcLpt9PQKnZMIIv5+XPo3gd1uLAwwgU9PD09HmLxuWmpnOMYOA0jTuTgwToA==}
+    peerDependencies:
+      react: ^19.2.0
+      react-dom: ^19.2.0
 
   '@rtsao/scc@1.1.0':
     resolution: {integrity: sha512-zt6OdqaDoOnJ1ZYsCYGt9YmWzDXl4vQdKTyJev62gFhRGKdx7mcT54V9KIjg+d2wi9EXsPvAPKe7i7WjfVWB8g==}
@@ -4822,10 +4867,35 @@ snapshots:
 
   '@radix-ui/rect@1.1.3': {}
 
-  '@reactedge/nextjs-adapter@0.6.0(next@16.4.6(@babel/core@7.29.16(supports-color@7.2.0))(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)':
+  '@reactedge/categoryfaq@0.0.3(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
-      next: 16.4.6(@babel/core@7.29.16(supports-color@7.2.0))(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       react: 19.3.0
+      react-dom: 19.3.0(react@19.3.0)
+
+  '@reactedge/contactus@0.3.7(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+    dependencies:
+      react: 19.3.0
+      react-dom: 19.3.0(react@19.3.0)
+
+  '@reactedge/megamenu@1.0.5(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+    dependencies:
+      react: 19.3.0
+      react-dom: 19.3.0(react@19.3.0)
+
+  '@reactedge/sellerfinder@0.0.9(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+    dependencies:
+      react: 19.3.0
+      react-dom: 19.3.0(react@19.3.0)
+
+  '@reactedge/usp@2.1.9(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+    dependencies:
+      react: 19.3.0
+      react-dom: 19.3.0(react@19.3.0)
+
+  '@reactedge/vocabularytrainer@0.0.5(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+    dependencies:
+      react: 19.3.0
+      react-dom: 19.3.0(react@19.3.0)
 
   '@rtsao/scc@1.1.0': {}
 

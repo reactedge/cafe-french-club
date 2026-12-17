@@ -244,7 +244,7 @@ h2 {
   animation-timing-function: linear;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 769px) {
   .reactedge-megamenu .menu-toggle {
     display: none;
   }
@@ -253,6 +253,35 @@ h2 {
 @media (max-width: 768px) {
   .reactedge-megamenu .ssr-content {
     display: none;
+  }
+}
+
+/* Keep the server-rendered links accessible without the interactive drawer. */
+@media (scripting: none) {
+  header > section:has(.ssr-content) {
+    flex-wrap: wrap;
+  }
+
+  .reactedge-megamenu .menu-toggle,
+  .reactedge-megamenu .parent-arrow {
+    display: none;
+  }
+
+  .reactedge-megamenu .ssr-content {
+    display: block;
+  }
+
+  .reactedge-megamenu .ssr-content .megamenu {
+    flex-wrap: wrap;
+    padding: 0;
+  }
+
+  .reactedge-megamenu .ssr-content .megamenu-dropdown {
+    display: flex;
+    flex-direction: column;
+    position: static;
+    min-width: 0;
+    padding: 0;
   }
 }
 

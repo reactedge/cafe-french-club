@@ -1,4 +1,5 @@
-import { Usp, Megamenu } from "@reactedge/nextjs-adapter/components";
+import MegaMenu from "./MegaMenu";
+import Usp from "./Usp";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -18,7 +19,7 @@ export default function SiteHeader() {
                     />
                 </Link>
 
-                <Megamenu />
+                <MegaMenu />
             </section>
         </header >
     );
