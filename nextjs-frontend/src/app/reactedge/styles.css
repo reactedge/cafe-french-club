@@ -1,0 +1,85 @@
+@import "@reactedge/contactus/styles.css";
+@import "@reactedge/categoryfaq/styles.css";
+@import "@reactedge/megamenu/styles.css";
+@import "@reactedge/usp/styles.css";
+@import "./contact.css";
+@import "./faq.css";
+
+:root {
+  --vt-primary: var(--primary);
+  --vt-primary-header: var(--text-5xl);
+  --vt-primary-margin: var(--text-3xl);
+  --vt-primary-foreground: var(--primary-foreground);
+  --vt-accent: var(--accent)
+}
+
+.reactedge-usp.usp-panel.light {
+  background-color: var(--accent);
+}
+
+.reactedge-usp .usp-item__text {
+  color: var(--accent-foreground);
+  font-family: inherit;
+  font-size: 1.3rem;
+}
+
+.reactedge-usp .usp-arrow {
+  background-color: var(--accent) !Important;
+  color: var(--accent-foreground) !Important;
+}
+
+.reactedge-megamenu .megamenu {
+  background-color: var(--card);
+}
+
+.reactedge-megamenu .parent-link {
+  color: var(--primary);
+  font-size: 14px;
+}
+
+.reactedge-megamenu .parent-label {
+  color: #233F78 !important;
+  font-size: inherit;
+  font-family: inherit;
+}
+
+@media (min-width: 769px) {
+  .reactedge-megamenu .menu-toggle {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .reactedge-megamenu .ssr-content {
+    display: none;
+  }
+}
+
+/* Keep the server-rendered links accessible without the interactive drawer. */
+@media (scripting: none) {
+  header > section:has(.ssr-content) {
+    flex-wrap: wrap;
+  }
+
+  .reactedge-megamenu .menu-toggle,
+  .reactedge-megamenu .parent-arrow {
+    display: none;
+  }
+
+  .reactedge-megamenu .ssr-content {
+    display: block;
+  }
+
+  .reactedge-megamenu .ssr-content .megamenu {
+    flex-wrap: wrap;
+    padding: 0;
+  }
+
+  .reactedge-megamenu .ssr-content .megamenu-dropdown {
+    display: flex;
+    flex-direction: column;
+    position: static;
+    min-width: 0;
+    padding: 0;
+  }
+}

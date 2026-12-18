@@ -1,5 +1,5 @@
 import { Card, CardHeader, CardContent } from "@/components/ui/card";
-import { ContactUs } from "@reactedge/nextjs-adapter/components";
+import ContactUs from "@/app/reactedge/widgets/ContactUs";
 
 export default function TeachWithUs() {
     return (
@@ -46,7 +46,7 @@ export default function TeachWithUs() {
                     <div className="min-w-0 px-4 lg:pl-0">
                         <Card className="contact-form-card w-full max-w-[500px] border-t-4 border-t-accent bg-white">
                             <CardContent>
-                                <ContactUs widgetInstance="become_tutor" />
+                                <ContactUs variant="tutor" />
                             </CardContent>
                         </Card>
                     </div>

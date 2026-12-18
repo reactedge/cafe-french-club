@@ -10,7 +10,12 @@
   },
   "dependencies": {
     "@next/third-parties": "^16.4.6",
-    "@reactedge/nextjs-adapter": "0.6.0",
+    "@reactedge/categoryfaq": "0.0.5",
+    "@reactedge/contactus": "0.3.9",
+    "@reactedge/megamenu": "1.0.6",
+    "@reactedge/sellerfinder": "0.0.11",
+    "@reactedge/usp": "2.1.10",
+    "@reactedge/vocabularytrainer": "0.0.7",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "lucide-react": "^1.85.0",

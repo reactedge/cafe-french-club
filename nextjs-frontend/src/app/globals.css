@@ -2,6 +2,10 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* Tailwind ignores package files unless their preview sources are registered. */
+@source "../../node_modules/@reactedge/sellerfinder/ssr.js";
+@source "../../node_modules/@reactedge/vocabularytrainer/ssr.js";
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -168,14 +172,6 @@ h2 {
   --brand-blue-light: #45649A;
 
   --text-sm: 1rem;
-  /* --usp-arrow-color: var(--accent-foreground);
-  --usp-arrow-bg: var(--accent); */
-
-  --vt-primary: var(--primary);
-  --vt-primary-header: var(--text-5xl);
-  --vt-primary-margin: var(--text-3xl);
-  --vt-primary-foreground: var(--primary-foreground);
-  --vt-accent: var(--accent)
 }
 
 @layer components {
@@ -196,36 +192,6 @@ h2 {
   }
 }
 
-.reactedge-usp.usp-panel.light {
-  background-color: var(--accent);
-}
-
-.reactedge-usp .usp-item__text {
-  color: var(--accent-foreground);
-  font-family: inherit;
-  font-size: 1.3rem;
-}
-
-.reactedge-usp .usp-arrow {
-  background-color: var(--accent) !Important;
-  color: var(--accent-foreground) !Important;
-}
-
-.reactedge-megamenu .megamenu {
-  background-color: var(--card);
-}
-
-.reactedge-megamenu .parent-link {
-  color: var(--primary);
-  font-size: 14px;
-}
-
-.reactedge-megamenu .parent-label {
-  color: #233F78 !important;
-  font-size: inherit;
-  font-family: inherit;
-}
-
 @keyframes scroll-reveal {
   from {
     transform: translateY(30px);
@@ -244,17 +210,4 @@ h2 {
   animation-timing-function: linear;
 }
 
-@media (min-width: 768px) {
-  .reactedge-megamenu .menu-toggle {
-    display: none;
-  }
-}
-
-@media (max-width: 768px) {
-  .reactedge-megamenu .ssr-content {
-    display: none;
-  }
-}
-
 @import "./voucher.css";
-@import "./contact.css";

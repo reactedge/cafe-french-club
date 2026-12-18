@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { ReactEdgeProvider } from "@reactedge/nextjs-adapter/integrations";
 import "./globals.css";
+import "./reactedge/styles.css";
 import Footer from "@/components/footer/Footer";
 import CookieConsent from "@/components/cookieconsent/CookieConsent";
 import { getSiteUrl } from "@/lib/site-config";
@@ -43,7 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <div className="flex-1">
-          <ReactEdgeProvider>{children}</ReactEdgeProvider>
+          {children}
         </div>
         <Footer />
         <CookieConsent />

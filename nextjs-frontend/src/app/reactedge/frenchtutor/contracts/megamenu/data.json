@@ -1,0 +1,59 @@
+[
+    {
+        "id": "2",
+        "label": "French Lessons",
+        "url": "/lessons",
+        "image": null,
+        "children": [
+            {
+                "id": "5",
+                "label": "Beginner French",
+                "url": "/lessons#beginner",
+                "image": null,
+                "children": []
+            },
+            {
+                "id": "6",
+                "label": "Intermediate French",
+                "url": "/lessons#intermediate",
+                "image": null,
+                "children": []
+            },
+            {
+                "id": "7",
+                "label": "Advanced lessons",
+                "url": "/lessons#advanced",
+                "image": null,
+                "children": []
+            },
+            {
+                "id": "9",
+                "label": "One-to-one lessons",
+                "url": "/lessons#one-to-one",
+                "image": null,
+                "children": []
+            }
+        ]
+    },
+    {
+        "id": "3",
+        "label": "French Culture",
+        "url": "/culture",
+        "image": null,
+        "children": []
+    },
+    {
+        "id": "4",
+        "label": "Contact",
+        "url": "/contact",
+        "image": null,
+        "children": []
+    },
+    {
+        "id": "8",
+        "label": "Teach with us",
+        "url": "/teach-with-us",
+        "image": null,
+        "children": []
+    }
+]

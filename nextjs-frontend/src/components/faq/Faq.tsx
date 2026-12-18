@@ -3,13 +3,12 @@ import {
   CardHeader,
   CardContent,
 } from "@/components/ui/card";
-import { Categoryfaq } from "@reactedge/nextjs-adapter/components";
-import "./faq.css"
+import CategoryFaq, { type FaqEntity } from "@/app/reactedge/widgets/CategoryFaq";
 
 interface FaqProps {
   title: string;
   description: string;
-  entityId: string;
+  entityId: FaqEntity;
 }
 
 export default function Faq({ title, description, entityId }: FaqProps) {
@@ -35,7 +34,7 @@ export default function Faq({ title, description, entityId }: FaqProps) {
         </CardHeader>
 
         <CardContent>
-          <Categoryfaq entityId={entityId} />
+          <CategoryFaq entityId={entityId} />
         </CardContent>
       </Card>
     </section>

@@ -1,0 +1,19 @@
+{
+  "data": {
+    "slides": [
+      {
+        "text": "Learn French with conversations"
+      },
+      {
+        "text": "Practice with games"
+      },
+      {
+        "text": "Discover 10 new words every day"
+      }
+    ]
+  },
+  "settings": {
+    "timer": 5000,
+    "theme": "light"
+  }
+}

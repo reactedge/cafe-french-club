@@ -1,28 +1,64 @@
 # ReactEdge in Café French Club
 
-The site uses `@reactedge/nextjs-adapter@0.6.0` for the menu, USP carousel,
-FAQ, contact forms and VocabularyTrainer. This version already exports
-`Vocabularytrainer` and resolves the four instances below.
+The site imports six widgets directly from npm. Rebuild the frontend
+after editing their JSON contracts under `nextjs-frontend/src/app/reactedge/frenchtutor/contracts`.
 
-## Review the migration
+- `@reactedge/categoryfaq` uses the questions in `categoryfaq/categories`.
+  Pass them as `bootstrap` to both `WidgetComponent` and `Widget`.
+- `@reactedge/contactus` reads `contactus/default.json` for the contact form and
+  `contactus/becometutor.json` for tutor applications. Both use `/api/send/message`.
+- `@reactedge/megamenu` mounts the interactive menu with `Widget`. It reads
+  settings from `megamenu/default.json` and links from `megamenu/data.json`.
+- `@reactedge/sellerfinder` uses `sellerfinder/default.json` for the map and
+  the built-in tutor list. Set `NEXT_PUBLIC_GOOGLE_API_KEY` before building.
+- `@reactedge/vocabularytrainer` mounts in a shadow root with its own styles.
+  The four instances below use JSON files in `vocabularytrainer`.
+- USP uses the package's `WidgetComponent` for both rendering and interaction.
+  Edit the slides and timing in `usp/default.json` and rebuild the frontend.
 
-Start with `nextjs-frontend/next.config.ts` and `src/app/layout.tsx` inside
-the frontend. The config sets the default store before importing the loader
-generator. Turbopack uses the generated aliases to load each widget on demand.
-The layout provides browser integrations through `ReactEdgeProvider`.
+## Integration boundary
 
-Pages import components from the adapter. The existing manifest, SSR and
-stylesheet routes use its server readers. This replaces the local widget
-dependencies, client wrappers, hooks and resource readers.
+Pages import wrappers from `@/app/reactedge/widgets`. The wrappers select contracts
+and previews. `runtime.ts` supplies public integrations and `styles.css` collects
+widget styles. Use `?reactedge_mount=0` to inspect the previews of widgets
+mounted by `WidgetHost`. USP remains a regular React component.
 
-| Page | Instance | Manifest | Word source |
+A future shared adapter could own mounting, readiness, runtime injection and
+preview selection. Each widget package is the best place for its markup and
+CSS namespace because both change with the release. The site should keep
+control of content, instance selection and public configuration.
+
+## Initial HTML
+
+The entry point for all six views is `src/app/reactedge/ssr/index.ts`.
+It re-exports `WidgetComponent` from each package’s `/ssr` entry point.
+The packages supply markup and TypeScript declarations. Wrappers select
+contracts and pass site content such as the tutor list label, lesson links
+and sample translations. The SellerFinder and VocabularyTrainer preview
+files are registered as Tailwind sources in `src/app/globals.css`.
+The wrappers handle client mounting.
+
+The previews use the contracts directly. The generated JSON files under
+`frenchtutor/ssr/` are unused. MegaMenu passes URLs through unchanged.
+Use site-relative paths for internal links in the exported menu data.
+
+`src/app/reactedge/WidgetHost.tsx` keeps the preview visible until the interactive package renders
+its content. Contact fields stay disabled in the preview because sending
+requires client-side verification. Maps and timed games also need JavaScript.
+
+After a production build, run `node --test test/widget-ssr.test.mjs` from
+`nextjs-frontend` to check the generated HTML for all six widgets.
+
+## Vocabulary trainer instances
+
+| Page | Instance | Contract | Word source |
 | --- | --- | --- | --- |
-| Home | random (default) | vocabularytrainer | Visitor selects a level |
-| Lessons | beginner | vocabularybeginnertrainer | v1 |
-| Lessons | intermediate | vocabularyintermediatetrainer | v3 |
-| Lessons | advanced | vocabularyadvancedtrainer | v4 |
+| Home | random (default) | random.json | Visitor selects a level |
+| Lessons | beginner | beginner.json | v1 |
+| Lessons | intermediate | intermediate.json | v3 |
+| Lessons | advanced | advanced.json | v4 |
 
-All four manifests select the same `vocabularytrainer` bundle. The provider
+The trainer component
 reads `NEXT_PUBLIC_VOCABULARY_URL` at build time. Use an address the visitor's
 browser can reach and allow the site origin in the vocabulary API's
 `FRONTEND_URL`. Contact forms use `NEXT_PUBLIC_CLOUDFLARE_KEY`.
@@ -54,19 +90,8 @@ pnpm start
 4. Check the browser console for hydration errors. Verify the menu, carousel,
    FAQ and both forms on `/contact` and `/teach-with-us` where applicable.
 
-## Refresh a release
+## Deployment
 
-The deployment workflow reads `reactedge/frenchtutor/manifests` and syncs
-each instance's SSR output plus the corresponding release and store files.
-It checks for `release/source/<widget>/index.js` before transfer. Keep the
-store registry, manifests, release modules and public CSS in sync. Rebuild
-after adding a widget so the generated `.reactedge/loaders.js` includes it.
-
-The browser IIFE alone cannot supply the adapter's named `Widget` export.
-Generate the ES module from the matching widget revision with its
-`vite.npm.config.ts`. For USP and VocabularyTrainer, copy the resulting
-`index.js` directly. For megamenu, categoryfaq and contactus, save it as
-`widget.js` and preserve the small `index.js` wrapper. These widgets render
-different markup for their static preview and initial interactive view.
-The wrappers pass `hydrate: false` so React replaces the preview on mount.
-Revisit this workaround when those render paths match.
+The frontend sync includes `src/app/reactedge/` with the Next.js source.
+Next.js bundles imported JSON during the build. The files under this folder
+do not define HTTP routes. No separate ReactEdge transfer is required.
