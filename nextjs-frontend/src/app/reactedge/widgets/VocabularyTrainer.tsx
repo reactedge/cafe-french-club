@@ -1,12 +1,12 @@
 "use client";
 
-import { VocabularyTrainerSSR } from "../ssr";
+import { WidgetComponent as VocabularyTrainerSSR } from "@reactedge/vocabularytrainer/ssr";
 import type { PracticeExample, PracticeLevel } from "@reactedge/vocabularytrainer/ssr";
 import { Widget } from "@reactedge/vocabularytrainer";
-import random from "@/app/reactedge/frenchtutor/contracts/vocabularytrainer/random.json";
-import beginner from "@/app/reactedge/frenchtutor/contracts/vocabularytrainer/beginner.json";
-import intermediate from "@/app/reactedge/frenchtutor/contracts/vocabularytrainer/intermediate.json";
-import advanced from "@/app/reactedge/frenchtutor/contracts/vocabularytrainer/advanced.json";
+import random from "../contracts/vocabularytrainer/random.json";
+import beginner from "../contracts/vocabularytrainer/beginner.json";
+import intermediate from "../contracts/vocabularytrainer/intermediate.json";
+import advanced from "../contracts/vocabularytrainer/advanced.json";
 import { vocabularyRuntime } from "../runtime";
 import WidgetHost from "@/app/reactedge/WidgetHost";
 

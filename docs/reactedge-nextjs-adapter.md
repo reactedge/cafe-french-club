@@ -1,7 +1,7 @@
 # ReactEdge in Café French Club
 
 The site imports six widgets directly from npm. Rebuild the frontend
-after editing their JSON contracts under `nextjs-frontend/src/app/reactedge/frenchtutor/contracts`.
+after editing their JSON contracts under `nextjs-frontend/src/app/reactedge/contracts`.
 
 - `@reactedge/categoryfaq` uses the questions in `categoryfaq/categories`.
   Pass them as `bootstrap` to both `WidgetComponent` and `Widget`.
@@ -23,23 +23,16 @@ and previews. `runtime.ts` supplies public integrations and `styles.css` collect
 widget styles. Use `?reactedge_mount=0` to inspect the previews of widgets
 mounted by `WidgetHost`. USP remains a regular React component.
 
-A future shared adapter could own mounting, readiness, runtime injection and
-preview selection. Each widget package is the best place for its markup and
-CSS namespace because both change with the release. The site should keep
-control of content, instance selection and public configuration.
-
 ## Initial HTML
 
-The entry point for all six views is `src/app/reactedge/ssr/index.ts`.
-It re-exports `WidgetComponent` from each package’s `/ssr` entry point.
+Each wrapper imports `WidgetComponent` directly from its package’s `/ssr` entry point.
 The packages supply markup and TypeScript declarations. Wrappers select
 contracts and pass site content such as the tutor list label, lesson links
 and sample translations. The SellerFinder and VocabularyTrainer preview
 files are registered as Tailwind sources in `src/app/globals.css`.
 The wrappers handle client mounting.
 
-The previews use the contracts directly. The generated JSON files under
-`frenchtutor/ssr/` are unused. MegaMenu passes URLs through unchanged.
+The previews use the contracts directly. MegaMenu passes URLs through unchanged.
 Use site-relative paths for internal links in the exported menu data.
 
 `src/app/reactedge/WidgetHost.tsx` keeps the preview visible until the interactive package renders

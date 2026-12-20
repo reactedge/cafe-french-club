@@ -1,9 +1,9 @@
 "use client";
 
-import { CategoryFaqSSR } from "../ssr";
+import { WidgetComponent as CategoryFaqSSR } from "@reactedge/categoryfaq/ssr";
 import type { FaqItem } from "@reactedge/categoryfaq/ssr";
 import { Widget } from "@reactedge/categoryfaq";
-import contract from "@/app/reactedge/frenchtutor/contracts/categoryfaq/default.json";
+import contract from "../contracts/categoryfaq/default.json";
 import WidgetHost from "@/app/reactedge/WidgetHost";
 
 export default function CategoryFaqClient({ questions }: { questions: FaqItem[] }) {

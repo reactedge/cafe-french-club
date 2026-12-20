@@ -1,9 +1,9 @@
 "use client";
 
-import { ContactUsSSR } from "../ssr";
+import { WidgetComponent as ContactUsSSR } from "@reactedge/contactus/ssr";
 import { Widget } from "@reactedge/contactus";
-import contact from "@/app/reactedge/frenchtutor/contracts/contactus/default.json";
-import tutor from "@/app/reactedge/frenchtutor/contracts/contactus/becometutor.json";
+import contact from "../contracts/contactus/default.json";
+import tutor from "../contracts/contactus/becometutor.json";
 import { contactRuntime } from "../runtime";
 import WidgetHost from "@/app/reactedge/WidgetHost";
 

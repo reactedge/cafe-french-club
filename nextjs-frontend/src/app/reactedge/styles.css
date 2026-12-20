@@ -39,8 +39,13 @@
 
 .reactedge-megamenu .parent-label {
   color: #233F78 !important;
-  font-size: inherit;
   font-family: inherit;
+}
+
+@media (769px <= width < 960px) {
+  .reactedge-megamenu .megamenu {
+    gap: 0.75rem;
+  }
 }
 
 @media (min-width: 769px) {
