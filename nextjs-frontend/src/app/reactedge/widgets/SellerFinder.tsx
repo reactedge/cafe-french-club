@@ -1,8 +1,8 @@
 "use client";
 
-import { SellerFinderSSR } from "../ssr";
+import { WidgetComponent as SellerFinderSSR } from "@reactedge/sellerfinder/ssr";
 import { Widget } from "@reactedge/sellerfinder";
-import contract from "@/app/reactedge/frenchtutor/contracts/sellerfinder/default.json";
+import contract from "../contracts/sellerfinder/default.json";
 import { mapRuntime } from "../runtime";
 import WidgetHost from "@/app/reactedge/WidgetHost";
 

@@ -9,7 +9,7 @@ function page(name) {
 }
 
 function data(name) {
-  const path = `../src/app/reactedge/frenchtutor/contracts/${name}.json`;
+  const path = `../src/app/reactedge/contracts/${name}.json`;
   return JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 }
 
@@ -29,7 +29,8 @@ test("all pages contain the carousel and menu links", () => {
   for (const name of ["index", "lessons", "culture", "contact", "teach-with-us", "privacy", "tutor-landing"]) {
     const html = page(name);
     assert.equal(html.match(/data-usp-slide=/g)?.length, slides.length, name);
-    const menu = html.match(/<nav aria-label="Main navigation">.*?<\/nav>/s)?.[0];
+    // MegaMenu renders nested nav elements for dropdowns.
+    const menu = html.match(/<nav aria-label="Main navigation">.*?<\/header>/s)?.[0];
     assert.ok(menu, name);
     for (const url of links) assert.ok(menu.includes(`href="${url}"`), `${name} missing ${url}`);
   }

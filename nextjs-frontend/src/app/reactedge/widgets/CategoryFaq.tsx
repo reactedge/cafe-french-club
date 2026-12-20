@@ -1,8 +1,8 @@
 import CategoryFaqClient from "./CategoryFaqClient";
-import home from "@/app/reactedge/frenchtutor/contracts/categoryfaq/categories/home.json";
-import lessons from "@/app/reactedge/frenchtutor/contracts/categoryfaq/categories/lessons.json";
-import contact from "@/app/reactedge/frenchtutor/contracts/categoryfaq/categories/contact.json";
-import culture from "@/app/reactedge/frenchtutor/contracts/categoryfaq/categories/culture.json";
+import home from "../contracts/categoryfaq/categories/home.json";
+import lessons from "../contracts/categoryfaq/categories/lessons.json";
+import contact from "../contracts/categoryfaq/categories/contact.json";
+import culture from "../contracts/categoryfaq/categories/culture.json";
 
 // Select the entity on the server so only this page's questions reach the client.
 const questions = { home, lessons, contact, culture };
