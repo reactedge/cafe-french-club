@@ -2,10 +2,11 @@
 // Each widget receives only the integrations used by its contract.
 const siteKey = process.env.NEXT_PUBLIC_CLOUDFLARE_KEY ?? "";
 const apiKey = process.env.NEXT_PUBLIC_GOOGLE_API_KEY;
-const baseUrl = process.env.NEXT_PUBLIC_VOCABULARY_URL;
 
 export const contactRuntime = { integrations: { cloudflare: { siteKey } } };
 export const mapRuntime = apiKey ? { integrations: { googleMaps: { apiKey } } } : undefined;
-export const vocabularyRuntime = baseUrl
-  ? { integrations: { vocabularytrainerApi: { baseUrl } } }
-  : undefined;
+
+// Called only when a widget mounts in the browser.
+export function widgetApiUrl() {
+  return `${window.location.origin}/api`;
+}

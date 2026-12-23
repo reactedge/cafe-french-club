@@ -1,0 +1,5 @@
+{
+  "data": { "title": "Puzzle of the Day" },
+  "translations": { "Loading today’s puzzle…": "Can you guess the meaning of a French expression?" },
+  "integration": { "requires": ["puzzleofthedayApi"] }
+}

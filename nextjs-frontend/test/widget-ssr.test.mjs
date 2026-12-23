@@ -44,6 +44,17 @@ test("FAQ answers are included in each page's HTML", () => {
   }
 });
 
+test("the homepage previews the daily puzzle and keeps the New Year offer", () => {
+  const home = page("index");
+  assert.equal(home.match(/<h2>Puzzle of the Day<\/h2>/g)?.length, 1);
+  assert.match(home, /Enable JavaScript to play the daily puzzle/);
+  assert.match(home, /Make 2027 your French year/);
+  const offer = home.match(/<section aria-labelledby="new-year-offer-title".*?<\/section>/s)?.[0] ?? "";
+  assert.equal(offer.match(/<li\b/g)?.length, 6);
+  assert.doesNotMatch(offer, /<details/);
+  assert.doesNotMatch(home, /Christmas|gift vouchers/i);
+});
+
 test("the tutor list and all four vocabulary previews are rendered", () => {
   const home = page("index");
   assert.equal(home.match(/class="sellerCard\b/g)?.length, data("sellerfinder/default").data.sellers.length);
@@ -58,5 +69,17 @@ test("both enquiry forms contain their fields before Turnstile loads", () => {
     assert.ok(html.includes(`>${title}</h2>`));
     assert.equal(html.match(/data-contact-field=/g)?.length, fields.length);
     assert.match(html, /<fieldset disabled/);
+  }
+});
+
+test("the puzzle and vocabulary routes forward to loopback services", () => {
+  const manifest = new URL("../.next/routes-manifest.json", import.meta.url);
+  const { rewrites } = JSON.parse(readFileSync(manifest, "utf8"));
+  for (const route of ["puzzle", "word-route-per-level", "word-route-multi-levels"]) {
+    const rule = rewrites.afterFiles.find(item => item.source === `/api/${route}`);
+    assert.ok(rule, `Missing proxy for ${route}`);
+    const url = new URL(rule.destination);
+    assert.equal(url.hostname, "127.0.0.1");
+    assert.equal(url.pathname, `/${route}`);
   }
 });
