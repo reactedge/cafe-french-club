@@ -1,6 +1,6 @@
 # ReactEdge in Café French Club
 
-The site imports six widgets directly from npm. Rebuild the frontend
+The site imports seven widgets directly from npm. Rebuild the frontend
 after editing their JSON contracts under `nextjs-frontend/src/app/reactedge/contracts`.
 
 - `@reactedge/categoryfaq` uses the questions in `categoryfaq/categories`.
@@ -9,6 +9,7 @@ after editing their JSON contracts under `nextjs-frontend/src/app/reactedge/cont
   `contactus/becometutor.json` for tutor applications. Both use `/api/send/message`.
 - `@reactedge/megamenu` mounts the interactive menu with `Widget`. It reads
   settings from `megamenu/default.json` and links from `megamenu/data.json`.
+- `@reactedge/puzzleoftheday` loads a French idiom for the visitor’s local date.
 - `@reactedge/sellerfinder` uses `sellerfinder/default.json` for the map and
   the built-in tutor list. Set `NEXT_PUBLIC_GOOGLE_API_KEY` before building.
 - `@reactedge/vocabularytrainer` mounts in a shadow root with its own styles.
@@ -40,7 +41,7 @@ its content. Contact fields stay disabled in the preview because sending
 requires client-side verification. Maps and timed games also need JavaScript.
 
 After a production build, run `node --test test/widget-ssr.test.mjs` from
-`nextjs-frontend` to check the generated HTML for all six widgets.
+`nextjs-frontend` to check the generated HTML for all seven widgets.
 
 ## Vocabulary trainer instances
 
@@ -51,19 +52,37 @@ After a production build, run `node --test test/widget-ssr.test.mjs` from
 | Lessons | intermediate | intermediate.json | v3 |
 | Lessons | advanced | advanced.json | v4 |
 
-The trainer component
-reads `NEXT_PUBLIC_VOCABULARY_URL` at build time. Use an address the visitor's
-browser can reach and allow the site origin in the vocabulary API's
-`FRONTEND_URL`. Contact forms use `NEXT_PUBLIC_CLOUDFLARE_KEY`.
+## Same-origin API requests
+
+Both widgets use the website’s own origin. Next.js forwards only these paths.
+
+| Website path | Local service |
+| --- | --- |
+| `/api/puzzle` | `http://127.0.0.1:8101/puzzle` |
+| `/api/word-route-per-level` | `http://127.0.0.1:8000/word-route-per-level` |
+| `/api/word-route-multi-levels` | `http://127.0.0.1:8000/word-route-multi-levels` |
+
+Queries pass through unchanged. These website paths are publicly accessible.
+The services listen on loopback. No separate public API domains are required.
+For local port conflicts, match the service’s `PORT` to `VOCABULARY_API_PORT` or
+`PUZZLE_API_PORT` when starting or building Next.js. The release checks use the default ports.
+
+Contact forms use `NEXT_PUBLIC_CLOUDFLARE_KEY`.
 
 ## Run and verify locally
 
-From the repository root, start the vocabulary service in one terminal.
+Start each API in its own terminal from the repository root.
 
 ```sh
 cd vocabulary-api
 npm ci
-FRONTEND_URL=http://localhost:3000 npm start
+npm start
+```
+
+```sh
+cd puzzleoftheday-api
+npm ci
+npm start
 ```
 
 In another terminal, build and run the site.
@@ -71,16 +90,16 @@ In another terminal, build and run the site.
 ```sh
 cd nextjs-frontend
 export SITE_URL=http://localhost:3000
-export NEXT_PUBLIC_VOCABULARY_URL=http://localhost:8000
 pnpm install --frozen-lockfile
 pnpm build
 pnpm start
 ```
 
-1. On `/`, choose a level and confirm `/word-route-multi-levels` returns 200.
-2. On `/lessons`, check the three `/word-route-per-level` requests against the versions above.
+1. On `/`, choose a level and confirm `/api/word-route-multi-levels` returns 200.
+2. On `/lessons`, check the three `/api/word-route-per-level` requests against the versions above.
 3. In each trainer, reveal a translation and select “I knew it”. Check that the counter advances to card 2.
-4. Check the browser console for hydration errors. Verify the menu, carousel,
+4. On `/`, check that `/api/puzzle?date=YYYY-MM-DD` loads and try an answer.
+5. Check the browser console for hydration errors. Verify the menu, carousel,
    FAQ and both forms on `/contact` and `/teach-with-us` where applicable.
 
 ## Deployment

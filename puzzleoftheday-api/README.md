@@ -1,8 +1,8 @@
 # Puzzle of the Day API
 
 Run `npm ci` and `npm start` in this directory. The API listens on
-`http://127.0.0.1:8101` by default. Set the widget's
-`integrations.puzzleofthedayApi.baseUrl` to the public base URL of the service.
+`http://127.0.0.1:8101` by default. The website forwards `/api/puzzle` to this
+service through Next.js. The widget uses the website’s own `/api` base URL.
 
 `GET /status` returns `{"status":"ok"}`. The widget supplies the visitor's
 local calendar date to `GET /puzzle?date=YYYY-MM-DD`. For example,
@@ -10,20 +10,20 @@ local calendar date to `GET /puzzle?date=YYYY-MM-DD`. For example,
 
 ```json
 {
-  "lines": ["Se mettre sur son", "trente-et-un"],
+  "lines": ["Coûter les yeux", "de la tête"],
   "choices": {
-    "A": "To get all dressed up",
-    "B": "To arrive late",
-    "C": "To make a toast"
+    "A": "To look expensive",
+    "B": "To be a bargain",
+    "C": "To cost a fortune"
   },
-  "correct": "A",
-  "feedback": "Correct! It means to get all dressed up."
+  "correct": "C",
+  "feedback": "Bravo! “Coûter les yeux de la tête” means “to cost a fortune”."
 }
 ```
 
 Missing, repeated or invalid dates return HTTP 400 with
-`{"error":{"code":"invalid_date"}}`. The four café idioms in
-`src/model/puzzle.ts` rotate in order from 2026-12-23 and repeat every four days.
+`{"error":{"code":"invalid_date"}}`. The fourteen idioms in
+`src/model/puzzle.ts` repeat every fourteen days. Answer positions rotate each day.
 The widget checks the chosen letter against `correct` and shows the supplied
 feedback when the answer matches.
 

@@ -6,23 +6,19 @@ import {initialiseApp} from '../src/lib/initilisers';
 import {config} from '../src/config';
 import {puzzleForDate} from '../src/model/puzzle';
 
-test('The four café idioms rotate in order and wrap before and after the first day', () => {
-    const expected = [
-        ['2026-12-22', 'Tomber dans les pommes', 'B', 'To faint'],
-        ['2026-12-23', 'Se mettre sur son trente-et-un', 'A', 'To get all dressed up'],
-        ['2026-12-24', 'Donner sa langue au chat', 'B', 'To give up guessing'],
-        ['2026-12-25', 'Avoir le cœur sur la main', 'C', 'To be generous'],
-        ['2026-12-26', 'Tomber dans les pommes', 'B', 'To faint'],
-        ['2026-12-27', 'Se mettre sur son trente-et-un', 'A', 'To get all dressed up'],
-    ];
-    for (const [date, idiom, correct, meaning] of expected) {
+test('The daily puzzle rotates through fourteen idioms across the year boundary', () => {
+    const seen = new Set<string>();
+    for (let day = 0; day < 14; day++) {
+        const date = new Date(Date.UTC(2026, 11, 23 + day)).toISOString().slice(0, 10);
         const puzzle = puzzleForDate(date);
         assert.ok(puzzle);
-        assert.equal(puzzle.lines.join(' '), idiom);
-        assert.equal(puzzle.correct, correct);
-        assert.equal(puzzle.choices[puzzle.correct], meaning);
-        assert.equal(puzzle.feedback, 'Correct! It means ' + meaning.toLowerCase() + '.');
+        seen.add(puzzle.lines.join(' '));
+        assert.equal(new Set(Object.values(puzzle.choices)).size, 3);
+        assert.ok(puzzle.feedback.includes(puzzle.choices[puzzle.correct].toLowerCase()));
     }
+    assert.equal(seen.size, 14);
+    assert.deepEqual(puzzleForDate('2026-12-23')?.lines, puzzleForDate('2027-01-06')?.lines);
+    assert.equal(puzzleForDate('2026-12-23')?.choices.C, 'To cost a fortune');
 });
 
 test('HTTP service serves the same puzzle all day and rejects invalid dates', async context => {

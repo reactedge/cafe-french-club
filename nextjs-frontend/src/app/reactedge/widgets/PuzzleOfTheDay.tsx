@@ -3,11 +3,11 @@
 import { Widget } from "@reactedge/puzzleoftheday";
 import { WidgetComponent } from "@reactedge/puzzleoftheday/ssr";
 import contract from "../contracts/puzzleoftheday/default.json";
+import { widgetApiUrl } from "../runtime";
 import WidgetHost from "../WidgetHost";
 
 function mountPuzzle({ container }: { container: HTMLDivElement }) {
-  const baseUrl = process.env.NEXT_PUBLIC_PUZZLE_URL || `${window.location.origin}/api`;
-  const runtime = { integrations: { puzzleofthedayApi: { baseUrl } } };
+  const runtime = { integrations: { puzzleofthedayApi: { baseUrl: widgetApiUrl() } } };
   Widget({ container, contract, bootstrap: {}, runtime });
 }
 

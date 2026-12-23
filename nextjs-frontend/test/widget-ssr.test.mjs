@@ -71,3 +71,15 @@ test("both enquiry forms contain their fields before Turnstile loads", () => {
     assert.match(html, /<fieldset disabled/);
   }
 });
+
+test("the puzzle and vocabulary routes forward to loopback services", () => {
+  const manifest = new URL("../.next/routes-manifest.json", import.meta.url);
+  const { rewrites } = JSON.parse(readFileSync(manifest, "utf8"));
+  for (const route of ["puzzle", "word-route-per-level", "word-route-multi-levels"]) {
+    const rule = rewrites.afterFiles.find(item => item.source === `/api/${route}`);
+    assert.ok(rule, `Missing proxy for ${route}`);
+    const url = new URL(rule.destination);
+    assert.equal(url.hostname, "127.0.0.1");
+    assert.equal(url.pathname, `/${route}`);
+  }
+});

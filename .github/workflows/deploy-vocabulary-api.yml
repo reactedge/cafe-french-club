@@ -66,7 +66,7 @@ jobs:
             pm2 restart vocabulary-api
           "
 
-      - name: Check public Vocabulary API
+      - name: Check Vocabulary API on the deployment server
         shell: bash
         run: |
           for endpoint in \
@@ -74,9 +74,7 @@ jobs:
             'word-route-per-level?version=v3' \
             'word-route-per-level?version=v4' \
             'word-route-multi-levels?level=beginner'; do
-            curl --fail --silent --show-error \
-              --retry 5 --retry-all-errors \
-              --max-time 10 \
-              "https://vocabulary.cafefrenchclub.co.uk/$endpoint" \
+            ssh -T "$SSH_USER@$SSH_HOST" \
+              "curl -fsS --retry 5 --retry-connrefused --max-time 10 'http://127.0.0.1:8000/$endpoint'" \
               | jq -e '(.english | type == "string" and length > 0) and (.french | type == "string" and length > 0)'
           done
