@@ -90,6 +90,32 @@
   }
 }
 
-.daily-puzzle .puzzle {
+.daily-puzzle {
+  padding: clamp(10px, 1.5vw, 18px);
+}
+
+.daily-puzzle .reactedge-puzzleoftheday {
+  --walnut: #452518;
+  --brass: #c39349;
+  box-sizing: border-box;
+  max-width: 720px;
   margin-inline: auto;
+  padding: clamp(7px, 1.4vw, 16px);
+  border: 2px solid var(--walnut);
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(94deg, transparent 0 3px, #30140730 4px, transparent 6px),
+    linear-gradient(135deg, #91603b, var(--walnut) 35%, #794426 70%, var(--walnut));
+  box-shadow:
+    inset 0 0 0 1px var(--brass),
+    inset 0 0 0 3px var(--walnut),
+    0 4px 9px #45251840;
+}
+
+.daily-puzzle .puzzle {
+  box-shadow:
+    0 0 0 1px var(--walnut),
+    0 0 0 3px var(--brass),
+    0 0 0 4px var(--walnut),
+    inset 0 2px 8px #45251855;
 }
