@@ -1,0 +1,93 @@
+name: Deploy Puzzle of the Day API
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: reactedge
+
+    env:
+      SSH_HOST: ${{ secrets.WIDGET_SSH_HOST }}
+      SSH_USER: ${{ secrets.WIDGET_SSH_USER }}
+      API_DIR: /var/www/french-tutor/puzzleoftheday-api
+
+    steps:
+      - name: Checkout Puzzle of the Day API
+        uses: actions/checkout@v4
+        with:
+          repository: reactedge/api-puzzleoftheday
+          ref: 0b2a0222654178af11c8287478718ed756722eaf
+          path: puzzleoftheday-api
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Validate Puzzle of the Day API
+        working-directory: puzzleoftheday-api
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+
+      - name: Setup SSH
+        env:
+          SSH_KEY: ${{ secrets.WIDGET_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+
+          if [ -z "$SSH_HOST" ]; then
+            echo "ERROR: WIDGET_SSH_HOST not set"
+            exit 1
+          fi
+
+          ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+
+      - name: Sync Puzzle of the Day API
+        run: |
+          rsync -avz --no-owner --no-group \
+            --exclude '/.git' \
+            --exclude '/.env*' \
+            --exclude '/node_modules/' \
+            puzzleoftheday-api/ "$SSH_USER@$SSH_HOST:$API_DIR/"
+
+      - name: Install dependencies and restart Puzzle of the Day API
+        run: |
+          ssh "$SSH_USER@$SSH_HOST" "
+            set -eu
+            cd '$API_DIR'
+            npm ci --include=dev
+            if pm2 describe puzzleoftheday-api >/dev/null 2>&1; then
+              pm2 restart puzzleoftheday-api
+            else
+              pm2 start npm --name puzzleoftheday-api -- start
+              pm2 save
+            fi
+          "
+
+      - name: Check Puzzle of the Day API
+        shell: bash
+        env:
+          PUZZLE_API_URL: https://puzzleoftheday.cafefrenchclub.co.uk
+        run: |
+          check_endpoint() {
+            curl -fsS --retry 5 --retry-connrefused --max-time 10 "$PUZZLE_API_URL/$1"
+          }
+
+          check_endpoint status | jq -e '.status == "ok"'
+          check_endpoint "puzzle?date=$(date -u +%F)" | jq -e '
+            def nonempty_text: type == "string" and length > 0;
+            (.lines | type == "array" and length == 2 and all(.[]; nonempty_text)) and
+            ([.choices.A, .choices.B, .choices.C, .feedback] | all(.[]; nonempty_text)) and
+            (.correct == "A" or .correct == "B" or .correct == "C")'
