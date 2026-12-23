@@ -2,7 +2,9 @@ import SiteHeader from "@/components/common/SiteHeader";
 import Main from "@/components/common/Main";
 import Intro from "@/components/Intro";
 import AboutMe from "@/components/AboutMe";
-import SeasonalOffers from "@/components/SeasonalOffers";
+import PuzzleOfTheDay from "@/app/reactedge/widgets/PuzzleOfTheDay";
+import NewYearOffer from "./Home/NewYearOffer";
+import TutorFinder from "./Home/TutorFinder";
 import LessonOffers from "@/components/LessonOffers";
 import VocabularyTrainer from "@/app/reactedge/widgets/VocabularyTrainer";
 import { Card, CardContent } from "@/components/ui/card";
@@ -13,7 +15,10 @@ export default function Home() {
     <>
       <SiteHeader />
       <Main>
-        <SeasonalOffers />
+        <div className="grid items-center gap-6 lg:grid-cols-2">
+          <PuzzleOfTheDay />
+          <NewYearOffer />
+        </div>
         <Intro />
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <AboutMe />
@@ -25,6 +30,7 @@ export default function Home() {
           </Card>
         </div>
         <LessonOffers />
+        <TutorFinder />
         <Faq
           title="A few questions before we meet?"
           description="Discover Café French Club and a different way to learn French in Poole."

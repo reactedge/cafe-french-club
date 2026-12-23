@@ -1,3 +1,4 @@
+@import "@reactedge/puzzleoftheday/styles.css";
 @import "@reactedge/contactus/styles.css";
 @import "@reactedge/categoryfaq/styles.css";
 @import "@reactedge/megamenu/styles.css";
@@ -87,4 +88,8 @@
     min-width: 0;
     padding: 0;
   }
+}
+
+.daily-puzzle .puzzle {
+  margin-inline: auto;
 }

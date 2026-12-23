@@ -44,6 +44,17 @@ test("FAQ answers are included in each page's HTML", () => {
   }
 });
 
+test("the homepage previews the daily puzzle and keeps the New Year offer", () => {
+  const home = page("index");
+  assert.equal(home.match(/<h2>Puzzle of the Day<\/h2>/g)?.length, 1);
+  assert.match(home, /Enable JavaScript to play the daily puzzle/);
+  assert.match(home, /Make 2027 your French year/);
+  const offer = home.match(/<section aria-labelledby="new-year-offer-title".*?<\/section>/s)?.[0] ?? "";
+  assert.equal(offer.match(/<li\b/g)?.length, 6);
+  assert.doesNotMatch(offer, /<details/);
+  assert.doesNotMatch(home, /Christmas|gift vouchers/i);
+});
+
 test("the tutor list and all four vocabulary previews are rendered", () => {
   const home = page("index");
   assert.equal(home.match(/class="sellerCard\b/g)?.length, data("sellerfinder/default").data.sellers.length);

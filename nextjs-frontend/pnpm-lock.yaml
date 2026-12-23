@@ -178,6 +178,9 @@ importers:
       '@reactedge/megamenu':
         specifier: 2.0.0
         version: 2.0.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@reactedge/puzzleoftheday':
+        specifier: 0.0.1
+        version: 0.0.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@reactedge/sellerfinder':
         specifier: 1.0.1
         version: 1.0.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -1437,6 +1440,12 @@ packages:
 
   '@reactedge/megamenu@2.0.0':
     resolution: {integrity: sha512-6KBPaN6vFq1l38EuuLkakmjW9ugOQySNq0C2bx7p/QpG/QM85UiH3QxFxQ9AxtRU22wucu77LwLLUq0aLEkAog==}
+    peerDependencies:
+      react: ^19.2.0
+      react-dom: ^19.2.0
+
+  '@reactedge/puzzleoftheday@0.0.1':
+    resolution: {integrity: sha512-3VMXEE1yzdBizWaDwZhgbbK0kovxhR2+kt7JS5a8SQRlZk7GnKIWzNg1cxBTQbt32UZC+7+UkC8sIGPyMIdEgw==}
     peerDependencies:
       react: ^19.2.0
       react-dom: ^19.2.0
@@ -4878,6 +4887,11 @@ snapshots:
       react-dom: 19.3.0(react@19.3.0)
 
   '@reactedge/megamenu@2.0.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+    dependencies:
+      react: 19.3.0
+      react-dom: 19.3.0(react@19.3.0)
+
+  '@reactedge/puzzleoftheday@0.0.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
