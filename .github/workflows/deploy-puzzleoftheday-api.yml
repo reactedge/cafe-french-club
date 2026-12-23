@@ -76,13 +76,12 @@ jobs:
             fi
           "
 
-      - name: Check Puzzle of the Day API
+      - name: Check Puzzle of the Day API on the deployment server
         shell: bash
-        env:
-          PUZZLE_API_URL: https://puzzleoftheday.cafefrenchclub.co.uk
         run: |
           check_endpoint() {
-            curl -fsS --retry 5 --retry-connrefused --max-time 10 "$PUZZLE_API_URL/$1"
+            ssh -T "$SSH_USER@$SSH_HOST" \
+              "curl -fsS --retry 5 --retry-connrefused --max-time 10 'http://127.0.0.1:8101/$1'"
           }
 
           check_endpoint status | jq -e '.status == "ok"'
