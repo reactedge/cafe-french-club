@@ -7,16 +7,16 @@ import { mapRuntime } from "../runtime";
 import WidgetHost from "@/app/reactedge/WidgetHost";
 
 export default function SellerFinder() {
-  const preview = <SellerFinderSSR data={contract.data} label="French tutors" />;
-  if (!mapRuntime) return preview;
+  if (!mapRuntime) return <p role="status">The tutor directory is currently unavailable.</p>;
 
   return (
     <WidgetHost
-      readySelector=".sellerSearchForm"
+      readySelector='.sellerSearchForm, [role="alert"], p[role="status"]'
       widget={Widget}
       options={{ contract, runtime: mapRuntime }}
     >
-      {preview}
+      <SellerFinderSSR contract={contract} />
+      <noscript>Enable JavaScript to search for tutors.</noscript>
     </WidgetHost>
   );
 }

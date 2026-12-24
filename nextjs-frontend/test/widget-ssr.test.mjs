@@ -26,7 +26,7 @@ test("all pages contain the carousel and menu links", () => {
   const links = data("megamenu/data").flatMap(item =>
     item.children.length ? item.children.map(child => child.url) : [item.url]
   );
-  for (const name of ["index", "lessons", "culture", "contact", "teach-with-us", "privacy", "tutor-landing"]) {
+  for (const name of ["index", "lessons", "culture", "contact", "teach-with-us", "privacy"]) {
     const html = page(name);
     assert.equal(html.match(/data-usp-slide=/g)?.length, slides.length, name);
     // MegaMenu renders nested nav elements for dropdowns.
@@ -55,9 +55,33 @@ test("the homepage previews the daily puzzle and keeps the New Year offer", () =
   assert.doesNotMatch(home, /Christmas|gift vouchers/i);
 });
 
-test("the tutor list and all four vocabulary previews are rendered", () => {
+test("the tutor map uses the configured SellerFinder URL", async (t) => {
+  const previous = process.env;
+  t.after(() => { process.env = previous; });
+  const url = "https://directory.example/members?directory=tutors";
+  process.env = {
+    ...previous,
+    NEXT_PUBLIC_GOOGLE_API_KEY: "test-key",
+    NEXT_PUBLIC_SELLERFINDER_URL: ` ${url} `,
+  };
+  const { mapRuntime } = await import("../src/app/reactedge/runtime.ts");
+  assert.equal(mapRuntime.integrations.directoryApi.url, url);
+  process.env.NEXT_PUBLIC_SELLERFINDER_URL = " ";
+  const missing = await import("../src/app/reactedge/runtime.ts?missing");
+  assert.equal(missing.mapRuntime, undefined);
+});
+
+test("the finder uses the directory API without embedded tutor profiles", () => {
+  const contract = data("sellerfinder/default");
+  assert.deepEqual(contract.integration.requires, ["googleMaps", "directoryApi"]);
+  assert.ok(!("sellers" in contract.data));
   const home = page("index");
-  assert.equal(home.match(/class="sellerCard\b/g)?.length, data("sellerfinder/default").data.sellers.length);
+  assert.match(home, /Loading tutor map…|The tutor directory is currently unavailable/);
+  assert.doesNotMatch(home, /sellerCard|tutor-landing|tutor-001/);
+});
+
+test("all four vocabulary previews are rendered", () => {
+  const home = page("index");
   assert.match(home, /<h2>Daily French Challenge<\/h2>/);
   assert.equal(page("lessons").match(/<p lang="fr">[^<]+/g)?.length, 3);
 });
@@ -75,6 +99,7 @@ test("both enquiry forms contain their fields before Turnstile loads", () => {
 test("the puzzle and vocabulary routes forward to loopback services", () => {
   const manifest = new URL("../.next/routes-manifest.json", import.meta.url);
   const { rewrites } = JSON.parse(readFileSync(manifest, "utf8"));
+  assert.ok(!rewrites.afterFiles.some(rule => rule.source === "/api/members"));
   for (const route of ["puzzle", "word-route-per-level", "word-route-multi-levels"]) {
     const rule = rewrites.afterFiles.find(item => item.source === `/api/${route}`);
     assert.ok(rule, `Missing proxy for ${route}`);
