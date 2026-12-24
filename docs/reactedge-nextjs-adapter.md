@@ -10,8 +10,18 @@ after editing their JSON contracts under `nextjs-frontend/src/app/reactedge/cont
 - `@reactedge/megamenu` mounts the interactive menu with `Widget`. It reads
   settings from `megamenu/default.json` and links from `megamenu/data.json`.
 - `@reactedge/puzzleoftheday` loads a French idiom for the visitor’s local date.
-- `@reactedge/sellerfinder` uses `sellerfinder/default.json` for the map and
-  the built-in tutor list. Set `NEXT_PUBLIC_GOOGLE_API_KEY` before building.
+- `@reactedge/sellerfinder` reads map settings and translations from
+  `sellerfinder/default.json`. Set `NEXT_PUBLIC_GOOGLE_API_KEY` and
+  `NEXT_PUBLIC_SELLERFINDER_URL` before building. The widget requests the
+  configured URL directly from the browser. Use a same-origin path or a
+  public HTTPS endpoint that allows the site's origin through CORS.
+  Rebuild after changing either value. Both values are public.
+  For local development, set the URL to
+  `http://127.0.0.1:8100/members?directory=tutors` and allow
+  `http://localhost:3000` in the members API's CORS settings.
+  The Members API must accept the directory ID and return a JSON array
+  of published tutors. Return `[]` when no tutors are listed. Failed requests
+  offer a retry. The site contains no fallback profiles.
 - `@reactedge/vocabularytrainer` mounts in a shadow root with its own styles.
   The four instances below use JSON files in `vocabularytrainer`.
 - USP uses the package's `WidgetComponent` for both rendering and interaction.
@@ -54,7 +64,7 @@ After a production build, run `node --test test/widget-ssr.test.mjs` from
 
 ## Same-origin API requests
 
-Both widgets use the website’s own origin. Next.js forwards only these paths.
+The puzzle and vocabulary widgets use these Next.js rewrites.
 
 | Website path | Local service |
 | --- | --- |
