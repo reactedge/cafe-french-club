@@ -81,9 +81,9 @@ export default function Privacy() {
                     with our website.
                 </p>
                 <p>
-                    You can accept or reject analytics cookies and
-                    change your preferences using the Cookie Preferences
-                    link in the website footer.
+                    To change your choice, select Cookie settings at the
+                    bottom of any page. Select Reject analytics to
+                    withdraw consent.
                 </p>
             </section>
 

@@ -3,7 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import "./reactedge/styles.css";
 import Footer from "@/components/footer/Footer";
-import CookieConsent from "@/components/cookieconsent/CookieConsent";
+import { CookieConsent } from "@reactedge/cookie-consent";
+import "@reactedge/cookie-consent/styles.css";
 import { getSiteUrl } from "@/lib/site-config";
 
 const geistSans = Geist({
@@ -46,7 +47,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </div>
         <Footer />
-        <CookieConsent />
+        <CookieConsent
+          gtmId={process.env.NEXT_PUBLIC_GTM_ID}
+          storageKey={process.env.NEXT_PUBLIC_GTM_COOKIE?.trim() || "cafe-french-club:analytics-consent"}
+          privacyPolicyUrl="/privacy#privacy-cookies"
+        />
       </body>
     </html>
   );
