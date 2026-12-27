@@ -1,7 +1,8 @@
-name: Deploy Contact API
+name: Deploy Legacy Contact API
 
 on:
   workflow_call:
+  workflow_dispatch:
 
 permissions:
   contents: read

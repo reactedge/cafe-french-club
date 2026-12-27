@@ -6,7 +6,8 @@ after editing their JSON contracts under `nextjs-frontend/src/app/reactedge/cont
 - `@reactedge/categoryfaq` uses the questions in `categoryfaq/categories`.
   Pass them as `bootstrap` to both `WidgetComponent` and `Widget`.
 - `@reactedge/contactus` reads `contactus/default.json` for the contact form and
-  `contactus/becometutor.json` for tutor applications. Both use `/api/send/message`.
+  `contactus/becometutor.json` for tutor applications. Both submit directly to
+  `https://contact.reactedge.net/service/send/message`.
 - `@reactedge/megamenu` mounts the interactive menu with `Widget`. It reads
   settings from `megamenu/default.json` and links from `megamenu/data.json`.
 - `@reactedge/puzzleoftheday` loads a French idiom for the visitor’s local date.
@@ -77,7 +78,9 @@ The services listen on loopback. No separate public API domains are required.
 For local port conflicts, match the service’s `PORT` to `VOCABULARY_API_PORT` or
 `PUZZLE_API_PORT` when starting or building Next.js. The release checks use the default ports.
 
-Contact forms use `NEXT_PUBLIC_CLOUDFLARE_KEY`.
+Contact forms use `NEXT_PUBLIC_CLOUDFLARE_KEY` and the public shared HTTPS
+Contact API, not these loopback rewrites. See the [frontend README](../nextjs-frontend/README.md#contact-form-submissions)
+for the required consumer settings, delivery routing and legacy relay retirement checks.
 
 ## Run and verify locally
 
@@ -111,6 +114,7 @@ pnpm start
 4. On `/`, check that `/api/puzzle?date=YYYY-MM-DD` loads and try an answer.
 5. Check the browser console for hydration errors. Verify the menu, carousel,
    FAQ and both forms on `/contact` and `/teach-with-us` where applicable.
+   Mock contact submissions locally; do not send test email without approval.
 
 ## Deployment
 

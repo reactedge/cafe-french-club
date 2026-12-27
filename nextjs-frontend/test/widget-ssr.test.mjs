@@ -86,13 +86,29 @@ test("all four vocabulary previews are rendered", () => {
   assert.equal(page("lessons").match(/<p lang="fr">[^<]+/g)?.length, 3);
 });
 
+test("both enquiry contracts target the shared Contact API and preserve fields and categories", () => {
+  const cases = [
+    ["default", ["one-to-one", "group", "availability", "general"]],
+    ["becometutor", ["tutor-online", "tutor-in-person", "tutor-both", "tutor-unsure"]],
+  ];
+  for (const [variant, categories] of cases) {
+    const contract = data(`contactus/${variant}`);
+    assert.equal(contract.data.endpoint, "https://contact.reactedge.net/service/send/message", variant);
+    assert.deepEqual(contract.data.categories.map(({ value }) => value), categories, variant);
+    assert.deepEqual(contract.data.fields.map(({ name, required }) => [name, required]),
+      [["name", true], ["email", true], ["message", true]], variant);
+    assert.deepEqual(contract.integration.requires, ["cloudflare"], variant);
+  }
+});
+
 test("both enquiry forms contain their fields before Turnstile loads", () => {
   for (const [name, variant] of [["contact", "default"], ["teach-with-us", "becometutor"]]) {
     const html = page(name);
-    const { title, fields } = data(`contactus/${variant}`).data;
+    const { title, fields, categories } = data(`contactus/${variant}`).data;
     assert.ok(html.includes(`>${title}</h2>`));
     assert.equal(html.match(/data-contact-field=/g)?.length, fields.length);
     assert.match(html, /<fieldset disabled/);
+    for (const { value } of categories) assert.ok(html.includes(`value="${value}"`), `${name}: ${value}`);
   }
 });
 
