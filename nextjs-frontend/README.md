@@ -22,18 +22,53 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 ## Contact form submissions
 
-The Contact us and Teach with us widgets submit JSON to `POST /api/send/message`.
-Set `CONTACT_MESSAGE_SERVICE_URL` in the Next.js server environment to the full
-URL of the [Contact API submission endpoint](../contact-api/README.md), for example
-`http://localhost:8001/send/message` when running both services locally. The
-relay accepts JSON bodies up to 32 KiB and forwards them to the Contact API.
-The API validates the form and Turnstile token before sending the email.
-A successful upstream response returns HTTP 204 to the widget.
+The Contact us and Teach with us widgets submit JSON directly from the browser to
+`https://contact.reactedge.net/service/send/message`. Their contracts contain
+the endpoint; no Next.js proxy is involved in new submissions.
 
-For a widget hosted on a different origin, set its `data.endpoint` to the
-absolute Next.js endpoint URL and set `NEXT_PUBLIC_CONTACT_MESSAGE_ALLOWED_ORIGIN` in
-Next.js to the exact page origin, such as `https://www.example.com`. This
-enables the JSON POST and its OPTIONS preflight for that origin.
+Set `NEXT_PUBLIC_CLOUDFLARE_KEY` to the public site key before building. Keep
+the matching Turnstile secret, Brevo API key, delivery addresses and template
+configuration server-side in the [shared Contact API](https://github.com/reactedge/py-api-contact),
+never in the frontend.
+
+Before releasing the frontend:
+
+- Configure a consumer for each hostname that serves the site
+  (`cafefrenchclub.co.uk` and `www.cafefrenchclub.co.uk` if both serve pages).
+  The corresponding origin must be the exact HTTPS URL.
+- Allow the combined categories: `""`, `one-to-one`, `group`,
+  `availability`, `general`, `tutor-online`, `tutor-in-person`,
+  `tutor-both`, `tutor-unsure`. The widget allows an unselected reason.
+- Preserve the existing Brevo sender, default recipient, category recipient
+  overrides and template ID (the legacy implementation uses template 1).
+- Verify CORS preflights for each served origin, then check both forms in a
+  browser with an authorised test recipient. HTTP 200 confirms acceptance,
+  not delivery to the mailbox.
+
+For local development, mock submissions or temporarily use a local Contact API
+endpoint in both contracts with a configured local consumer and test Turnstile
+credentials. Do not send development test mail to production. Keep the shared
+public endpoint in the committed contracts.
+
+The legacy `/api/send/message` relay is temporarily retained for existing
+clients and rollback. Its `CONTACT_MESSAGE_SERVICE_URL` and optional
+`NEXT_PUBLIC_CONTACT_MESSAGE_ALLOWED_ORIGIN` settings should not be removed
+until access logs and consumer configuration confirm there are no remaining
+callers. The legacy API is no longer deployed by the frontend release; its
+standalone workflow is retained for explicitly authorised maintenance. Do not
+stop that service as part of this migration.
+
+Run the dependency-free contract regression test from this directory:
+
+```sh
+node --test --test-name-pattern="both enquiry contracts" test/widget-ssr.test.mjs
+```
+
+After a production build, run the full SSR suite:
+
+```sh
+node --test test/widget-ssr.test.mjs
+```
 
 ## Learn More
 
