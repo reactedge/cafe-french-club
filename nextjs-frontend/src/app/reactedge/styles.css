@@ -119,3 +119,36 @@
     0 0 0 4px var(--walnut),
     inset 0 2px 8px #45251855;
 }
+
+.daily-puzzle .puzzle h2 {
+  font-size: 7cqi;
+}
+
+.daily-puzzle .puzzle .idiom {
+  font-size: 11cqi;
+  line-height: 1.4;
+  padding-block: 8cqi 6cqi;
+}
+
+.daily-puzzle .puzzle .idiom span {
+  display: inline;
+  letter-spacing: normal;
+}
+
+.daily-puzzle .puzzle .question {
+  font-size: 6cqi;
+}
+
+.daily-puzzle .choices button {
+  padding-inline: 2cqi;
+  gap: 1cqi;
+  font-size: 4.3cqi;
+  line-height: 1.3;
+  min-height: max(40px, 10cqi);
+  align-items: center;
+}
+
+.daily-puzzle .choices .prefix {
+  flex-basis: 5cqi;
+  font-size: 5cqi;
+}
