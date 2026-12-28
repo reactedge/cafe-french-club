@@ -22,8 +22,8 @@ local calendar date to `GET /puzzle?date=YYYY-MM-DD`. For example,
 ```
 
 Missing, repeated or invalid dates return HTTP 400 with
-`{"error":{"code":"invalid_date"}}`. The fourteen idioms in
-`src/model/puzzle.ts` repeat every fourteen days. Answer positions rotate each day.
+`{"error":{"code":"invalid_date"}}`. The twenty idioms in
+`src/model/puzzle.ts` repeat every twenty days. Answer positions rotate each day.
 The widget checks the chosen letter against `correct` and shows the supplied
 feedback when the answer matches.
 
