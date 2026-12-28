@@ -6,9 +6,9 @@ import {initialiseApp} from '../src/lib/initilisers';
 import {config} from '../src/config';
 import {puzzleForDate} from '../src/model/puzzle';
 
-test('The daily puzzle rotates through fourteen idioms across the year boundary', () => {
+test('The daily puzzle rotates through twenty idioms across the year boundary', () => {
     const seen = new Set<string>();
-    for (let day = 0; day < 14; day++) {
+    for (let day = 0; day < 20; day++) {
         const date = new Date(Date.UTC(2026, 11, 23 + day)).toISOString().slice(0, 10);
         const puzzle = puzzleForDate(date);
         assert.ok(puzzle);
@@ -16,9 +16,9 @@ test('The daily puzzle rotates through fourteen idioms across the year boundary'
         assert.equal(new Set(Object.values(puzzle.choices)).size, 3);
         assert.ok(puzzle.feedback.includes(puzzle.choices[puzzle.correct].toLowerCase()));
     }
-    assert.equal(seen.size, 14);
-    assert.deepEqual(puzzleForDate('2026-12-23')?.lines, puzzleForDate('2027-01-06')?.lines);
-    assert.equal(puzzleForDate('2026-12-23')?.choices.C, 'To cost a fortune');
+    assert.equal(seen.size, 20);
+    assert.deepEqual(puzzleForDate('2026-12-23')?.lines, puzzleForDate('2027-01-12')?.lines);
+    assert.equal(puzzleForDate('2026-12-23')?.choices.C, 'To tackle a problem head-on');
 });
 
 test('HTTP service serves the same puzzle all day and rejects invalid dates', async context => {
