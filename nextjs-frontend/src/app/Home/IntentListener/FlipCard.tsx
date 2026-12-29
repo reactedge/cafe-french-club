@@ -14,6 +14,7 @@ const ListenIntent = dynamic(() => import("@/app/reactedge/widgets/ListenIntent"
 export default function FlipCard({ children }: { children: ReactNode }) {
   const [view, setView] = useState<"initial" | "game" | "intro">("initial");
   const playing = view === "game";
+  const exitGame = useRef<() => void>(null);
   const game = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -26,7 +27,7 @@ export default function FlipCard({ children }: { children: ReactNode }) {
         <div className="intent-faces" data-flipped={playing}>
           <div className="intent-intro" inert={playing}>{children}</div>
           <div id="intent-game" role="region" aria-label="Intent Listener game" ref={game} tabIndex={-1} inert={!playing}>
-            {view !== "initial" && <ListenIntent visible={playing} />}
+            {view !== "initial" && <ListenIntent visible={playing} exitRef={exitGame} />}
           </div>
         </div>
         <Button type="button" className="mx-4" aria-controls="intent-game" aria-expanded={playing}
@@ -35,7 +36,10 @@ export default function FlipCard({ children }: { children: ReactNode }) {
           {playing ? "Back to introduction" : view === "initial" ? "Play Intent Listener" : "Resume game"}
         </Button>
         {view !== "initial" && (
-          <Button type="button" className="mx-4" variant="outline" onClick={() => setView("initial")}>
+          <Button type="button" className="mx-4" variant="outline" onClick={() => {
+            exitGame.current?.();
+            setView("initial");
+          }}>
             Exit game
           </Button>
         )}

@@ -4,7 +4,10 @@ import { evaluate } from '../../model/evaluate';
 import { exerciseSchema, type Exercise, type Evaluation } from '../../model/exercise';
 import type { RouteTrace } from '../../observability/request-operation-middleware';
 
-const optionalCorrelationId = z.uuidv4().optional();
+const evaluationIdentifiers = z.object({
+    correlationId: z.uuidv4().optional(),
+    evaluationId: z.uuidv4().optional()
+});
 const levelOnly = z.object({ level: exerciseSchema.shape.level });
 type Failure = 'invalid_input' | 'missing_key' | 'provider_error';
 
@@ -26,10 +29,12 @@ export class TelemetryObserver {
         trace.route.setAttribute('journey.sequence', input.sequence);
     }
 
-    forEvaluation(correlationId: unknown, body: unknown): Exercise | null {
-        const id = optionalCorrelationId.safeParse(correlationId);
-        if (!id.success) return this.failure('invalid_input');
-        if (id.data) this.correlate(id.data);
+    forEvaluation(query: unknown, body: unknown): Exercise | null {
+        const ids = evaluationIdentifiers.safeParse(query);
+        if (!ids.success) return this.failure('invalid_input');
+        const { correlationId, evaluationId } = ids.data;
+        if (correlationId) this.correlate(correlationId);
+        if (evaluationId) this.trace.route.setAttribute('evaluation.id', evaluationId);
         return this.forLevelControl(body);
     }
 

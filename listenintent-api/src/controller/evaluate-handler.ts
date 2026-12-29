@@ -4,7 +4,7 @@ import { TelemetryObserver } from './evaluate-handler/telemetry-observer';
 export function evaluateHandler(request = fetch): RequestHandler {
     return async (req, res) => {
         const evaluation = new TelemetryObserver(res.locals.trace);
-        const input = evaluation.forEvaluation(req.query.correlationId, req.body);
+        const input = evaluation.forEvaluation(req.query, req.body);
         if (!input) {
             res.status(422).json({ error: 'Exercice invalide.' });
             return;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useImperativeHandle, useState, type Ref } from "react";
 import { hasAnalyticsConsent } from "@/components/AnalyticsConsent";
 import { Widget } from "@reactedge/listenintent";
 import { WidgetComponent } from "@reactedge/listenintent/ssr";
@@ -13,8 +13,13 @@ function mountListenIntent({ container }: { container: HTMLDivElement }) {
   Widget({ container, contract, runtime, bootstrap: undefined });
 }
 
-export default function ListenIntent({ visible }: { visible: boolean }) {
+export default function ListenIntent({ visible, exitRef }: { visible: boolean; exitRef: Ref<() => void> }) {
   const [host, setHost] = useState<HTMLDivElement | null>(null);
+
+  // Exit is explicit even when the game is already paused behind the introduction.
+  useImperativeHandle(exitRef, () => () => {
+    if (hasAnalyticsConsent()) host?.dispatchEvent(new Event("game-exit"));
+  }, [host]);
 
   // The widget binds visibility listeners when its exercise renders.
   useEffect(() => {

@@ -92,6 +92,19 @@
           "tests": [
             "records evaluation outcome and duration without exposing learner content"
           ]
+        },
+        {
+          "behavior": "Identify each submission on the evaluation span with or without a learning journey, without forwarding identifiers to the provider.",
+          "tests": [
+            "records the evaluation ID and journey correlation ID together on an accepted evaluation",
+            "records the evaluation ID without a journey"
+          ]
+        },
+        {
+          "behavior": "Reject malformed or repeated evaluation IDs before calling the provider.",
+          "tests": [
+            "rejects invalid evaluation IDs without recording them or calling the provider"
+          ]
         }
       ]
     },

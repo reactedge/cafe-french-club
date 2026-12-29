@@ -9,14 +9,15 @@ after editing their JSON contracts under `nextjs-frontend/src/app/reactedge/cont
   `contactus/becometutor.json` for tutor applications. Both submit directly to
   `https://contact.reactedge.net/service/send/message`.
 - `@reactedge/listenintent` mounts on the first card reveal. The host supplies
-  the API base URL and sends consented `game-seen` and `game-hidden` events
-  to the ready widget container. The widget owns activity reporting.
-  The npm registry's 0.0.1 package predates the visibility listeners. The
-  temporary archive in `nextjs-frontend/vendor` was built from
-  [widget-listenintent eb78e23](https://github.com/reactedge/widget-listenintent/commit/eb78e23071966d534f3bd04058ae7989eb83c2fb)
+  the API base URL and sends `game-seen`, `game-hidden` and `game-exit` to the
+  ready widget container with analytics consent. Back pauses the journey.
+  Exit ends it before the card unmounts. Withdrawing consent reloads the page.
+  The widget sends journey events and evaluation IDs through the Next.js proxy.
+  The temporary archive in `nextjs-frontend/vendor` was built from
+  [widget-listenintent 426d071](https://github.com/reactedge/widget-listenintent/commit/426d0710f83ec0cd3f615cc8fbf8f5b6327ab266)
   with `npm run build:package` and `npm pack ./dist/npm`. Replace the file
-  dependency and both lockfile entries when a registry release includes the
-  listeners. Verify with the [browser test](../listenintent-api/README.md#browser-verification).
+  dependency and both lockfile entries when a registry release includes journey
+  tracking. Verify with the [browser test](../listenintent-api/README.md#browser-verification).
 - `@reactedge/megamenu` mounts the interactive menu with `Widget`. It reads
   settings from `megamenu/default.json` and links from `megamenu/data.json`.
 - `@reactedge/puzzleoftheday` loads a French idiom for the visitor’s local date.
