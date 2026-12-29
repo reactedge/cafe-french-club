@@ -1,6 +1,6 @@
 # Listen Intent API
 
-The Express service adapted from [reactedge/api-listenintent](https://github.com/reactedge/api-listenintent/tree/f44a32c) sends the French story and learner response to OpenAI Chat
+The Express service adapted from [reactedge/api-listenintent](https://github.com/reactedge/api-listenintent/tree/86d2c0cacb35f4149a51a58374eb577d31dadc07) sends the French story and learner response to OpenAI Chat
 Completions together. It asks for the main difficulties in the story, a verdict
 based on the selected level and short feedback in French. Avoid entering
 personal information. Model feedback may vary.
@@ -51,5 +51,19 @@ strings), `feedback` (French text) and `accepted` (boolean). Invalid fields retu
 The provider request times out after 20 seconds.
 
 Run `npm test` for HTTP tests with a mocked provider and `npm run typecheck`
-for strict TypeScript checks. Configure `OTEL_HOST` and `OTEL_SERVICE_NAME`
-to export OpenTelemetry request and route spans.
+for strict TypeScript checks. The tests verify that [capability.json](capability.json)
+maps each documented behavior to its tests and covers every registered API test.
+
+## Observing evaluations
+
+Set `OTEL_HOST` to the collector base URL (default `http://localhost:4318`).
+The service exports traces to `/v1/traces`. Filter by `OTEL_SERVICE_NAME`
+(default `reactedge-listenintent`) to find these spans.
+
+- `listenintent.evaluate` records the valid level, duration and outcome
+  (`accepted`, `rejected` or `error`). On errors, `error.type` identifies
+  `invalid_input`, `missing_key` or `provider_error`.
+- `listenintent.provider` is a child span for each provider call. It records
+  the model, duration, status and input and output token counts when available.
+
+These spans omit stories, answers, prompts, provider responses and credentials.
