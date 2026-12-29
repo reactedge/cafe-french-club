@@ -93,9 +93,8 @@ export default function Privacy() {
                 </h2>
                 <p>We do not sell your personal information.</p>
                 <p>
-                    If you accept analytics before opening Intent Listener, we use a random game ID to connect steps such as starting,
-                    changing stories and finishing with evaluation results. These records exclude the story, your answer
-                    and the feedback text. We do not save the game ID in cookies or browser storage.
+                    If you accept analytics, Intent Listener reports when its game card is shown or hidden.
+                    These events contain no story, answer or feedback text.
                 </p>
                 <p>
                     When you submit an Intent Listener answer, we send the story, your selected level and your answer

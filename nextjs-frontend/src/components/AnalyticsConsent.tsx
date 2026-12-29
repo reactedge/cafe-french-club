@@ -11,7 +11,7 @@ export function hasAnalyticsConsent() {
 function updateConsent(choice: "accepted" | "rejected") {
   const previouslyAccepted = accepted;
   accepted = choice === "accepted";
-  // A mounted game has a fixed API URL. Discard it and any running tags on withdrawal.
+  // Stop any running analytics tags on withdrawal.
   if (previouslyAccepted && !accepted) window.location.reload();
 }
 

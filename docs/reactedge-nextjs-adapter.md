@@ -1,6 +1,6 @@
 # ReactEdge in Café French Club
 
-The site imports seven widgets directly from npm. Rebuild the frontend
+The site imports eight widgets directly from npm. Rebuild the frontend
 after editing their JSON contracts under `nextjs-frontend/src/app/reactedge/contracts`.
 
 - `@reactedge/categoryfaq` uses the questions in `categoryfaq/categories`.
@@ -8,6 +8,15 @@ after editing their JSON contracts under `nextjs-frontend/src/app/reactedge/cont
 - `@reactedge/contactus` reads `contactus/default.json` for the contact form and
   `contactus/becometutor.json` for tutor applications. Both submit directly to
   `https://contact.reactedge.net/service/send/message`.
+- `@reactedge/listenintent` mounts on the first card reveal. The host supplies
+  the API base URL and sends consented `game-seen` and `game-hidden` events
+  to the ready widget container. The widget owns activity reporting.
+  The npm registry's 0.0.1 package predates the visibility listeners. The
+  temporary archive in `nextjs-frontend/vendor` was built from
+  [widget-listenintent eb78e23](https://github.com/reactedge/widget-listenintent/commit/eb78e23071966d534f3bd04058ae7989eb83c2fb)
+  with `npm run build:package` and `npm pack ./dist/npm`. Replace the file
+  dependency and both lockfile entries when a registry release includes the
+  listeners. Verify with the [browser test](../listenintent-api/README.md#browser-verification).
 - `@reactedge/megamenu` mounts the interactive menu with `Widget`. It reads
   settings from `megamenu/default.json` and links from `megamenu/data.json`.
 - `@reactedge/puzzleoftheday` loads a French idiom for the visitor’s local date.
@@ -52,7 +61,7 @@ its content. Contact fields stay disabled in the preview because sending
 requires client-side verification. Maps and timed games also need JavaScript.
 
 After a production build, run `node --test test/widget-ssr.test.mjs` from
-`nextjs-frontend` to check the generated HTML for all seven widgets.
+`nextjs-frontend` to check the generated HTML for all eight widgets.
 
 ## Vocabulary trainer instances
 

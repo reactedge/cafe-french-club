@@ -6,13 +6,14 @@ type WidgetHostProps<Options extends object> = {
   widget: (props: Options & { container: HTMLDivElement }) => void;
   options: Options;
   readySelector: string;
+  onReady?: (container: HTMLDivElement) => void;
   children: ReactNode;
 };
 
 // These packages create a separate React root. Keep the server content visible
 // until the widget has rendered its UI, including inside an open shadow root.
 export default function WidgetHost<Options extends object>({
-  widget, options, readySelector, children,
+  widget, options, readySelector, onReady, children,
 }: WidgetHostProps<Options>) {
   const mounted = useRef<HTMLDivElement | null>(null);
   const [ready, setReady] = useState(false);
@@ -30,12 +31,14 @@ export default function WidgetHost<Options extends object>({
       }
     }
 
-    const root = container.shadowRoot ?? container;
+    const host = container;
+    const root = host.shadowRoot ?? host;
     const observer = new MutationObserver(checkReady);
     function checkReady() {
       if (root.querySelector(readySelector)) {
         observer.disconnect();
         setReady(true);
+        onReady?.(host);
       }
     }
 

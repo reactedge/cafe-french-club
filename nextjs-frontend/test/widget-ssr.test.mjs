@@ -116,7 +116,7 @@ test("the game routes forward to loopback services", () => {
   const manifest = new URL("../.next/routes-manifest.json", import.meta.url);
   const { rewrites } = JSON.parse(readFileSync(manifest, "utf8"));
   assert.ok(!rewrites.afterFiles.some(rule => rule.source === "/api/members"));
-  for (const route of ["puzzle", "v1/listenintent/evaluate", "v1/listenintent/journey", "word-route-per-level", "word-route-multi-levels"]) {
+  for (const route of ["puzzle", "v1/listenintent/evaluate", "word-route-per-level", "word-route-multi-levels"]) {
     const rule = rewrites.afterFiles.find(item => item.source === `/api/${route}`);
     assert.ok(rule, `Missing proxy for ${route}`);
     const url = new URL(rule.destination);

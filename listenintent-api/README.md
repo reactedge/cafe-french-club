@@ -13,7 +13,7 @@ run `npm start`. Keep this secret out of the browser and the widget contract.
 `OPENAI_MODEL` defaults to `gpt-4o-mini` and must support JSON mode.
 
 The server listens on 127.0.0.1 with `PORT` defaulting to 8035. The frontend
-forwards evaluation and journey requests to this service. If you change the port,
+forwards evaluation requests to this service. If you change the port,
 set `LISTENINTENT_API_PORT` to match before starting or building Next.js.
 For direct cross-origin clients, set `FRONTEND_URL` to a comma-separated
 list of allowed browser origins. It defaults to `http://localhost:3000`.
@@ -70,10 +70,15 @@ These spans omit stories, answers, prompts, provider responses and credentials.
 
 ## Learning journeys
 
-Journey tracking starts only if the learner has accepted analytics before
-opening the game. With no consent the game uses the original evaluation URL
-and sends no journey events. Withdrawing consent reloads the document to
-discard the active ID and stop analytics.
+The site sends `game-seen` and `game-hidden` to the mounted ListenIntent
+widget when analytics consent allows it. The widget reports these locally as
+`reactedge:activity` events with phase `visibility`. Back keeps the exercise
+mounted for Resume. Exit removes it.
+
+The current widget sends evaluation requests without a correlation ID and
+does not post journey events. Evaluation outcomes are observable in the API,
+but the site cannot yet link those outcomes to card reveals. The following
+metrics apply to clients that supply journey events and correlated evaluations.
 
 ### Measuring engagement
 
@@ -92,24 +97,20 @@ the reporting window so that retries and subsequent stories count only once.
 | Which ended after a submission? | `exited_after_submission` | `listenintent.journey` |
 
 A learner can have multiple journeys. Success is a milestone. The API marks
-each accepted evaluation and keeps the same ID through further practice.
+each accepted evaluation with the ID supplied by the client.
 A subsequent rejection or error does not undo an earlier success. Filter
 `evaluation.outcome` to distinguish rejected answers from service failures.
 
-Back before play ends the journey. During play, Back records `paused` and
-Resume records `resumed`. Exit game ends the journey. Opening a new game after
-exit generates a fresh ID. A missing exit event does not establish abandonment.
-Sort browser milestones by `journey.sequence` to see level and story changes,
-pauses and submissions in order. The browser sends no per-keystroke events.
+A missing exit event does not establish abandonment. Sort milestones by
+`journey.sequence` to see level and story changes, pauses and submissions in order.
 
 `POST /v1/listenintent/journey` accepts only a UUIDv4 `correlationId`, a positive
 integer `sequence` and an allowed `event` name. It returns 204 or 422. Events
 are best effort and do not determine the evaluation result.
 
-The widget accepts only a base URL. Next.js rewrites
-`/api/journeys/:correlationId/v1/listenintent/evaluate` to the evaluation
-endpoint with an optional `correlationId` query parameter. The ID stays out of
-the exercise and OpenAI payload. The original evaluation URL still works.
+Clients may supply a UUIDv4 as the optional `correlationId` query parameter
+on `POST /v1/listenintent/evaluate`. The ID stays out of the exercise and
+OpenAI payload.
 
 ### Browser verification
 

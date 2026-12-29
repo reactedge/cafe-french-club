@@ -1,7 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { useJourney } from "./useJourney";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { RotateCcw, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -13,25 +12,30 @@ const ListenIntent = dynamic(() => import("@/app/reactedge/widgets/ListenIntent"
 });
 
 export default function FlipCard({ children }: { children: ReactNode }) {
-  const { game, playing, journey, flip, end, observe } = useJourney();
+  const [view, setView] = useState<"initial" | "game" | "intro">("initial");
+  const playing = view === "game";
+  const game = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (playing) game.current?.focus();
+  }, [playing]);
 
   return (
     <section aria-label="Intent Listener" className="flex flex-col self-stretch p-[clamp(10px,1.5vw,18px)]">
       <Card className="flex-1 perspective-[1100px]">
         <div className="intent-faces" data-flipped={playing}>
           <div className="intent-intro" inert={playing}>{children}</div>
-          <div id="intent-game" role="region" aria-label="Intent Listener game" ref={game} tabIndex={-1} inert={!playing}
-            onClickCapture={observe} onInputCapture={observe} onSubmitCapture={observe}>
-            {journey && <ListenIntent correlationId={journey.correlationId} />}
+          <div id="intent-game" role="region" aria-label="Intent Listener game" ref={game} tabIndex={-1} inert={!playing}>
+            {view !== "initial" && <ListenIntent visible={playing} />}
           </div>
         </div>
         <Button type="button" className="mx-4" aria-controls="intent-game" aria-expanded={playing}
-          onClick={flip}>
+          onClick={() => setView(playing ? "intro" : "game")}>
           {playing ? <RotateCcw aria-hidden /> : <Play aria-hidden />}
-          {playing ? "Back to introduction" : !journey ? "Play Intent Listener" : "Resume game"}
+          {playing ? "Back to introduction" : view === "initial" ? "Play Intent Listener" : "Resume game"}
         </Button>
-        {journey && (
-          <Button type="button" className="mx-4" variant="outline" onClick={end}>
+        {view !== "initial" && (
+          <Button type="button" className="mx-4" variant="outline" onClick={() => setView("initial")}>
             Exit game
           </Button>
         )}

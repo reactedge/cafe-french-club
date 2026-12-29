@@ -4,34 +4,21 @@ import { once } from "node:events";
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import test from "node:test";
-import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
 
-test("reveal, abandon, retry, succeed and continue practising through the site proxy", async (t) => {
+test("the card signals visibility to the mounted widget only with analytics consent", async (t) => {
   const manifest = new URL("../.next/routes-manifest.json", import.meta.url);
   const { rewrites } = JSON.parse(readFileSync(manifest, "utf8"));
-  for (const rule of rewrites.afterFiles.filter(item => item.source.includes("/listenintent/"))) {
-    assert.equal(new URL(rule.destination).origin, "http://127.0.0.1:18035", "Build with LISTENINTENT_API_PORT=18035");
-  }
-  const events = [];
+  const path = "/v1/listenintent/evaluate";
+  const rule = rewrites.afterFiles.find(item => item.source === "/api" + path);
+  assert.equal(rule?.destination, "http://127.0.0.1:18035" + path, "Build with LISTENINTENT_API_PORT=18035");
   const evaluations = [];
-  const api = createServer(async (req, res) => {
-    const url = new URL(req.url, "http://localhost");
-    let body = "";
-    for await (const chunk of req) body += chunk;
-    if (url.pathname === "/v1/listenintent/journey") {
-      events.push(JSON.parse(body));
-      res.writeHead(204).end();
-    } else if (url.pathname === "/v1/listenintent/evaluate") {
-      evaluations.push(url.searchParams.get("correlationId"));
-      if (evaluations.length === 2) {
-        res.writeHead(502).end();
-        return;
-      }
-      res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({
-        accepted: evaluations.length > 1, feedback: "Private feedback", painPoints: ["Private difficulty"],
-      }));
-    } else res.writeHead(404).end();
+  const api = createServer((req, res) => {
+    evaluations.push(req.url);
+    req.resume();
+    res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({
+      accepted: true, feedback: "Private feedback", painPoints: ["Private difficulty"],
+    }));
   });
   api.listen(18035, "127.0.0.1");
   await once(api, "listening");
@@ -41,76 +28,72 @@ test("reveal, abandon, retry, succeed and continue practising through the site p
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   page.setDefaultTimeout(5000);
   const site = "http://127.0.0.1:13035";
+  const requests = [];
   await page.route("**/*", route => {
     const url = new URL(route.request().url());
-    return url.origin === site && (!url.pathname.startsWith("/api/") || url.pathname.includes("/listenintent/"))
+    if (url.pathname.includes("/listenintent/")) requests.push(url.pathname);
+    return url.origin === site && (!url.pathname.startsWith("/api/") || url.pathname === "/api" + path)
       ? route.continue() : route.abort();
+  });
+  await page.addInitScript(() => {
+    window.visibilityEvents = [];
+    window.addEventListener("reactedge:activity", ({ detail }) => {
+      if (detail.widget === "listenintent" && detail.phase === "visibility") {
+        window.visibilityEvents.push(detail);
+      }
+    });
   });
   await page.goto(site);
   const click = name => page.getByRole("button", { name, exact: true }).click();
   const game = page.locator("#intent-game");
-  const submit = () => game.locator("button[type=submit]").click();
   const play = async () => {
     await click("Play Intent Listener");
     await game.locator(".exercise").waitFor();
   };
-  assert.equal(events.length, 0);
+  const submit = async () => {
+    await game.locator("button[type=submit]").click();
+    await game.locator(".feedback").waitFor();
+  };
+  const events = () => page.evaluate(() => window.visibilityEvents);
+
   await click("Reject analytics");
   await play();
   await game.locator(".answer label").first().click();
   await submit();
-  await game.locator(".feedback").waitFor();
   await click("Exit game");
-  assert.deepEqual(evaluations.splice(0), [null]);
-  assert.deepEqual(events, []);
+  assert.deepEqual(await events(), []);
+
   await page.locator(".cookie-consent-settings").click();
   await click("Accept analytics");
   await page.reload();
   await page.locator(".cookie-consent-settings").waitFor();
+  assert.deepEqual(await events(), []);
   await play();
-  await click("Back to introduction");
-  await play();
+  await page.waitForFunction(() => window.visibilityEvents.length > 0);
   await game.locator(".story button").click();
   await game.locator('input[value="advanced"]').check();
   await game.locator("textarea").fill("Private learner response");
   await click("Back to introduction");
   await click("Resume game");
+  assert.equal(await game.locator("textarea").inputValue(), "Private learner response");
   await submit();
-  await game.locator(".feedback").waitFor();
-  await submit();
-  await game.locator('[role="alert"]').waitFor();
-  await submit();
-  await game.locator(".feedback").waitFor();
   await page.setViewportSize({ width: 1280, height: 900 });
-  // An accepted answer must leave the same widget and level usable.
-  await game.locator(".story button").click();
-  await game.locator("textarea").fill("Another private response");
-  await submit();
-  await game.locator(".feedback").waitFor();
   await click("Exit game");
   await play();
-  await game.locator(".answer label").first().click();
+  await click("Back to introduction");
   await click("Exit game");
+  const activity = await events();
+  assert.deepEqual(activity.map(item => item.message), [
+    "game-seen", "game-hidden", "game-seen", "game-hidden", "game-seen", "game-hidden",
+  ]);
+  assert.doesNotMatch(JSON.stringify(activity), /Private|story|answer|feedback/);
+  assert.deepEqual(evaluations, [path, path]);
+  assert.deepEqual(requests, ["/api" + path, "/api" + path]);
 
   await page.locator(".cookie-consent-settings").click();
   await Promise.all([page.waitForEvent("load"), click("Reject analytics")]);
   await page.locator(".cookie-consent-settings").waitFor();
   await play();
   await click("Exit game");
-
-  const expected = [
-    ["revealed", "exited_unplayed"],
-    ["revealed", "started", "story_changed", "level_changed", "paused", "resumed",
-      "submitted", "submitted", "submitted", "story_changed", "submitted", "exited_after_submission"],
-    ["revealed", "started", "exited_before_submission"],
-  ];
-  for (let i = 0; i < 100 && events.length < expected.flat().length; i++) await delay(20);
-  const ids = [...new Set(events.map(item => item.correlationId))];
-  assert.equal(ids.length, 3);
-  assert.deepEqual(evaluations, Array(4).fill(ids[1]));
-  for (const [index, correlationId] of ids.entries()) {
-    assert.match(correlationId, /^[0-9a-f-]{36}$/);
-    const actual = events.filter(item => item.correlationId === correlationId).sort((a, b) => a.sequence - b.sequence);
-    assert.deepEqual(actual, expected[index].map((event, i) => ({ correlationId, event, sequence: i + 1 })));
-  }
+  assert.deepEqual(await events(), []);
 });
