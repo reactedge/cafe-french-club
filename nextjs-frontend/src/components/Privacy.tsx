@@ -93,6 +93,10 @@ export default function Privacy() {
                 </h2>
                 <p>We do not sell your personal information.</p>
                 <p>
+                    When you submit an Intent Listener answer, we send the story, your selected level and your answer
+                    to OpenAI for feedback. Please leave personal details out of your answer.
+                </p>
+                <p>
                     We may share information with service providers
                     supporting website hosting, communications and
                     analytics, where necessary.

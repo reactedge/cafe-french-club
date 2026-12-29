@@ -9,7 +9,7 @@ const packages = [
 
 function LessonPackages() {
   return (
-    <div className="grid gap-6 py-6 lg:gap-9 lg:py-10 md:grid-cols-2 lg:grid-cols-1">
+    <div className="grid gap-6 py-6 md:grid-cols-2">
       {packages.map(({ title, rate, options }) => (
         <div key={title}>
           <h3 className="mb-3 text-lg font-semibold">{title}</h3>
