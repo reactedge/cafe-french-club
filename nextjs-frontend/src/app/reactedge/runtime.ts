@@ -13,3 +13,12 @@ export const mapRuntime = apiKey && sellerFinderUrl
 export function widgetApiUrl() {
   return `${window.location.origin}/api`;
 }
+
+export function listenIntentRuntime() {
+  const root = `${widgetApiUrl()}/v1/listenintent`;
+  const listenintentApi = {
+    evaluateUrl: `${root}/evaluate`,
+    journeyUrl: `${root}/journey`,
+  };
+  return { integrations: { listenintentApi } };
+}

@@ -5,11 +5,11 @@ import { hasAnalyticsConsent } from "@/components/AnalyticsConsent";
 import { Widget } from "@reactedge/listenintent";
 import { WidgetComponent } from "@reactedge/listenintent/ssr";
 import contract from "../contracts/listenintent/default.json";
-import { widgetApiUrl } from "../runtime";
+import { listenIntentRuntime } from "../runtime";
 import WidgetHost from "../WidgetHost";
 
 function mountListenIntent({ container }: { container: HTMLDivElement }) {
-  const runtime = { integrations: { listenintentApi: { baseUrl: widgetApiUrl() } } };
+  const runtime = listenIntentRuntime();
   Widget({ container, contract, runtime, bootstrap: undefined });
 }
 

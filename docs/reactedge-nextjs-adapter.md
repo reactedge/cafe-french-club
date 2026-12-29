@@ -9,12 +9,12 @@ after editing their JSON contracts under `nextjs-frontend/src/app/reactedge/cont
   `contactus/becometutor.json` for tutor applications. Both submit directly to
   `https://contact.reactedge.net/service/send/message`.
 - `@reactedge/listenintent` mounts on the first card reveal. The host supplies
-  the API base URL and sends `game-seen`, `game-hidden` and `game-exit` to the
-  ready widget container with analytics consent. Back pauses the journey.
+  the evaluation and journey URLs in `listenintentApi` and sends
+  `game-seen`, `game-hidden` and `game-exit` to the ready widget container with analytics consent. Back pauses the journey.
   Exit ends it before the card unmounts. Withdrawing consent reloads the page.
   The widget sends journey events and evaluation IDs through the Next.js proxy.
   The temporary archive in `nextjs-frontend/vendor` was built from
-  [widget-listenintent 426d071](https://github.com/reactedge/widget-listenintent/commit/426d0710f83ec0cd3f615cc8fbf8f5b6327ab266)
+  [widget-listenintent 65a1803](https://github.com/reactedge/widget-listenintent/commit/65a1803d1589d36a3276ef9614e423b241afcd71)
   with `npm run build:package` and `npm pack ./dist/npm`. Replace the file
   dependency and both lockfile entries when a registry release includes journey
   tracking. Verify with the [browser test](../listenintent-api/README.md#browser-verification).
