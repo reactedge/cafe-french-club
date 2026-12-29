@@ -3,6 +3,7 @@ import Main from "@/components/common/Main";
 import Intro from "@/components/Intro";
 import AboutMe from "@/components/AboutMe";
 import PuzzleOfTheDay from "@/app/reactedge/widgets/PuzzleOfTheDay";
+import IntentListener from "./Home/IntentListener";
 import NewYearOffer from "./Home/NewYearOffer";
 import TutorFinder from "./Home/TutorFinder";
 import LessonOffers from "@/components/LessonOffers";
@@ -17,8 +18,9 @@ export default function Home() {
       <Main>
         <div className="grid items-center gap-6 lg:grid-cols-2">
           <PuzzleOfTheDay />
-          <NewYearOffer />
+          <IntentListener />
         </div>
+        <NewYearOffer />
         <Intro />
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <AboutMe />
