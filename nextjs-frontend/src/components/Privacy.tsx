@@ -93,6 +93,10 @@ export default function Privacy() {
                 </h2>
                 <p>We do not sell your personal information.</p>
                 <p>
+                    If you accept analytics, Intent Listener reports when its game card is shown or hidden.
+                    These events contain no story, answer or feedback text.
+                </p>
+                <p>
                     When you submit an Intent Listener answer, we send the story, your selected level and your answer
                     to OpenAI for feedback. Please leave personal details out of your answer.
                 </p>

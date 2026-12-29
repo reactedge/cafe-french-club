@@ -26,7 +26,7 @@ export default function FlipCard({ children }: { children: ReactNode }) {
         <div className="intent-faces" data-flipped={playing}>
           <div className="intent-intro" inert={playing}>{children}</div>
           <div id="intent-game" role="region" aria-label="Intent Listener game" ref={game} tabIndex={-1} inert={!playing}>
-            {view !== "initial" && <ListenIntent />}
+            {view !== "initial" && <ListenIntent visible={playing} />}
           </div>
         </div>
         <Button type="button" className="mx-4" aria-controls="intent-game" aria-expanded={playing}
@@ -34,6 +34,11 @@ export default function FlipCard({ children }: { children: ReactNode }) {
           {playing ? <RotateCcw aria-hidden /> : <Play aria-hidden />}
           {playing ? "Back to introduction" : view === "initial" ? "Play Intent Listener" : "Resume game"}
         </Button>
+        {view !== "initial" && (
+          <Button type="button" className="mx-4" variant="outline" onClick={() => setView("initial")}>
+            Exit game
+          </Button>
+        )}
         <noscript>Enable JavaScript to play Intent Listener.</noscript>
       </Card>
     </section>
