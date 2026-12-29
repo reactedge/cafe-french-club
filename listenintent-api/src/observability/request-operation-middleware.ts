@@ -3,6 +3,12 @@ import {sanitiseUrl} from "../lib/url";
 import type {OpenTelemetryObserver} from "./activity";
 import type {Operation} from "./operation";
 
+export type RouteTrace = {
+    telemetry: OpenTelemetryObserver;
+    request: Operation;
+    route: Operation;
+};
+
 export const createRequestOperationMiddleware = (
     operationName: string
 ): RequestHandler => (req: Request, res: Response, next: NextFunction): void => {
@@ -29,6 +35,7 @@ export const createRouteOperationMiddleware = (
     const parent = res.locals.requestOperation as Operation;
     const route = telemetry.startChildOperation(parent, operationName);
     res.locals.routeOperation = route;
+    res.locals.trace = {telemetry, request: parent, route} satisfies RouteTrace;
     res.once("finish", () => route.complete(res.statusCode));
     res.once("close", () => route.complete(499));
     next();

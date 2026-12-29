@@ -1,6 +1,6 @@
-import type {RequestHandler, Response} from 'express';
-import {z} from 'zod';
-import type {Operation} from '../observability/operation';
+import type { RequestHandler } from 'express';
+import { z } from 'zod';
+import { TelemetryObserver } from './evaluate-handler/telemetry-observer';
 
 const journeyEvent = z.strictObject({
     correlationId: z.uuidv4(),
@@ -11,23 +11,12 @@ const journeyEvent = z.strictObject({
     ])
 });
 
-export function correlate(res: Response, id: string) {
-    const request: Operation = res.locals.requestOperation;
-    const route: Operation = res.locals.routeOperation;
-    request.setAttribute('correlation.id', id);
-    route.setAttribute('correlation.id', id);
-}
-
 export const journeyHandler: RequestHandler = (req, res) => {
     const input = journeyEvent.safeParse(req.body);
     if (!input.success) {
         res.status(422).end();
         return;
     }
-    const {correlationId, sequence, event} = input.data;
-    correlate(res, correlationId);
-    const route: Operation = res.locals.routeOperation;
-    route.setAttribute('journey.event', event);
-    route.setAttribute('journey.sequence', sequence);
+    TelemetryObserver.recordJourneyEvent(res.locals.trace, input.data);
     res.status(204).end();
 };

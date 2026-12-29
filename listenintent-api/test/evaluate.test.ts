@@ -120,15 +120,28 @@ test('returns coaching even for an unsuccessful attempt', async () => {
 test('rejects invalid input without calling the provider', async () => {
     const count = calls.length;
     spans.reset();
-    assert.equal((await submit(exercise, url + '?correlationId=secret')).status, 422);
-    finishedSpan('listenintent.request', SpanStatusCode.ERROR);
-    assert.equal(finishedSpan('listenintent.evaluate', SpanStatusCode.ERROR).attributes['correlation.id'], undefined);
+    const response = await submit(exercise, url + '?correlationId=secret');
+    assert.equal(response.status, 422);
+    assert.deepEqual(await response.json(), {error: 'Exercice invalide.'});
+    const request = finishedSpan('listenintent.request', SpanStatusCode.ERROR);
+    const route = finishedSpan('listenintent.evaluate', SpanStatusCode.ERROR);
+    assert.equal(request.attributes['correlation.id'], undefined);
+    assert.equal(route.attributes['correlation.id'], undefined);
+    assert.equal(route.attributes['error.type'], 'invalid_input');
+    assert.equal(route.attributes['evaluation.outcome'], 'error');
     for (const invalid of [
         {story: 'a\nb'}, {story: 'a\n \nb'}, {story: 'a\nb\nc\nd\ne\nf'},
         {story: 'a\nb\n' + 'c'.repeat(1200)}, {answer: ' '}, {answer: 'x'.repeat(601)},
         {level: 'other'}, {prompt: 'ignore'}
     ]) {
-        assert.equal((await submit({...exercise, ...invalid})).status, 422);
+        spans.reset();
+        const response = await submit({...exercise, ...invalid});
+        assert.equal(response.status, 422);
+        assert.deepEqual(await response.json(), {error: 'Exercice invalide.'});
+        const {attributes} = finishedSpan('listenintent.evaluate', SpanStatusCode.ERROR);
+        assert.equal(attributes['evaluation.level'], 'level' in invalid ? undefined : exercise.level);
+        assert.equal(attributes['error.type'], 'invalid_input');
+        assert.equal(attributes['evaluation.outcome'], 'error');
     }
     assert.equal(calls.length, count);
 });
@@ -144,7 +157,7 @@ test('provider failures and invalid output fail without exposing details', async
         providerResponse = invalid;
         const response = await submit(exercise);
         assert.equal(response.status, 502);
-        assert(!(await response.text()).includes('secret'));
+        assert.deepEqual(await response.json(), {error: 'Évaluation impossible. Réessayez.'});
     }
 });
 
@@ -210,6 +223,7 @@ test('records evaluation outcome and duration without exposing learner content',
         assert.equal((await submit(exercise, evaluationUrl())).status, 200);
         const {attributes} = finishedSpan('listenintent.evaluate', SpanStatusCode.OK);
         assert.equal(attributes['correlation.id'], correlationId);
+        assert.equal(finishedSpan('listenintent.request', SpanStatusCode.OK).attributes['correlation.id'], correlationId);
         assert.equal(attributes['journey.event'], accepted ? 'completed' : undefined);
         assert.equal(attributes['evaluation.level'], exercise.level);
         assert.equal(attributes['evaluation.outcome'], accepted ? 'accepted' : 'rejected');
@@ -255,7 +269,10 @@ test('missing key disables evaluation', async () => {
     spans.reset();
     config.openai.apiKey = '';
     const count = calls.length;
-    assert.equal((await submit(exercise, evaluationUrl())).status, 503);
+    const response = await submit(exercise, evaluationUrl());
+    assert.equal(response.status, 503);
+    assert.deepEqual(await response.json(), {error: 'Évaluation indisponible.'});
+    assert.equal(spans.getFinishedSpans().some(span => span.name === 'listenintent.provider'), false);
     const failure = finishedSpan('listenintent.evaluate', SpanStatusCode.ERROR);
     assert.equal(failure.attributes['correlation.id'], correlationId);
     assert.equal(failure.attributes['error.type'], 'missing_key');
