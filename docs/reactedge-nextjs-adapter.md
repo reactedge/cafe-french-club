@@ -14,7 +14,7 @@ after editing their JSON contracts under `nextjs-frontend/src/app/reactedge/cont
   Exit ends it before the card unmounts. Withdrawing consent reloads the page.
   The widget sends journey events and evaluation IDs through the Next.js proxy.
   The temporary archive in `nextjs-frontend/vendor` was built from
-  [widget-listenintent 65a1803](https://github.com/reactedge/widget-listenintent/commit/65a1803d1589d36a3276ef9614e423b241afcd71)
+  [widget-listenintent 6982caf](https://github.com/reactedge/widget-listenintent/commit/6982caf2a10bfab8c749b981bf6ac9932d8a8437)
   with `npm run build:package` and `npm pack ./dist/npm`. Replace the file
   dependency and both lockfile entries when a registry release includes journey
   tracking. Verify with the [browser test](../listenintent-api/README.md#browser-verification).
