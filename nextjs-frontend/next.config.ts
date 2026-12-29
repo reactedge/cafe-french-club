@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/api/puzzle", destination: `http://127.0.0.1:${puzzlePort}/puzzle` },
       { source: "/api/v1/listenintent/evaluate", destination: `http://127.0.0.1:${listenIntentPort}/v1/listenintent/evaluate` },
+      { source: "/api/v1/listenintent/journey", destination: `http://127.0.0.1:${listenIntentPort}/v1/listenintent/journey` },
       ...["word-route-per-level", "word-route-multi-levels"].map((route) => ({
         source: `/api/${route}`,
         destination: `http://127.0.0.1:${vocabularyPort}/${route}`,

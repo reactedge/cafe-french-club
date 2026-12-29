@@ -10,11 +10,22 @@ test("the card signals visibility to the mounted widget only with analytics cons
   const manifest = new URL("../.next/routes-manifest.json", import.meta.url);
   const { rewrites } = JSON.parse(readFileSync(manifest, "utf8"));
   const path = "/v1/listenintent/evaluate";
+  const journey = "/v1/listenintent/journey";
+  const milestones = [];
   const rule = rewrites.afterFiles.find(item => item.source === "/api" + path);
   assert.equal(rule?.destination, "http://127.0.0.1:18035" + path, "Build with LISTENINTENT_API_PORT=18035");
   const evaluations = [];
   const api = createServer((req, res) => {
-    evaluations.push(req.url);
+    if (req.url === journey) {
+      let body = "";
+      req.on("data", chunk => { body += chunk; });
+      req.on("end", () => {
+        milestones.push(JSON.parse(body));
+        res.writeHead(204).end();
+      });
+      return;
+    }
+    evaluations.push(new URL(req.url, "http://localhost").searchParams);
     req.resume();
     res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({
       accepted: true, feedback: "Private feedback", painPoints: ["Private difficulty"],
@@ -32,7 +43,7 @@ test("the card signals visibility to the mounted widget only with analytics cons
   await page.route("**/*", route => {
     const url = new URL(route.request().url());
     if (url.pathname.includes("/listenintent/")) requests.push(url.pathname);
-    return url.origin === site && (!url.pathname.startsWith("/api/") || url.pathname === "/api" + path)
+    return url.origin === site && (!url.pathname.startsWith("/api/") || [path, journey].includes(url.pathname.slice(4)))
       ? route.continue() : route.abort();
   });
   await page.addInitScript(() => {
@@ -87,13 +98,36 @@ test("the card signals visibility to the mounted widget only with analytics cons
     "game-seen", "game-hidden", "game-seen", "game-hidden", "game-seen", "game-hidden",
   ]);
   assert.doesNotMatch(JSON.stringify(activity), /Private|story|answer|feedback/);
-  assert.deepEqual(evaluations, [path, path]);
-  assert.deepEqual(requests, ["/api" + path, "/api" + path]);
+  await page.waitForLoadState("networkidle");
+  assert.equal(evaluations.length, 2);
+  assert.equal(evaluations[0].has("correlationId"), false);
+  assert.ok(evaluations[1].get("evaluationId"));
+  const id = evaluations[1].get("correlationId");
+  assert.ok(id);
+  const reveals = milestones.filter(item => item.event === "revealed");
+  assert.equal(reveals.length, 2);
+  const nextId = reveals.find(item => item.correlationId !== id).correlationId;
+  assertJourney(milestones, id, [
+    "revealed", "started", "story_changed", "level_changed", "paused", "resumed", "submitted", "exited_after_submission",
+  ]);
+  assertJourney(milestones, nextId, ["revealed", "paused", "exited_unplayed"]);
+  assert.doesNotMatch(JSON.stringify(milestones), /Private/);
+  const count = requests.length;
 
   await page.locator(".cookie-consent-settings").click();
   await Promise.all([page.waitForEvent("load"), click("Reject analytics")]);
   await page.locator(".cookie-consent-settings").waitFor();
   await play();
+  await game.locator(".answer label").first().click();
+  await submit();
   await click("Exit game");
   assert.deepEqual(await events(), []);
+  assert.equal(evaluations[2].has("correlationId"), false);
+  assert.deepEqual(requests.slice(count), ["/api" + path]);
 });
+
+function assertJourney(milestones, correlationId, expected) {
+  const events = milestones.filter(item => item.correlationId === correlationId)
+    .sort((a, b) => a.sequence - b.sequence);
+  assert.deepEqual(events, expected.map((event, index) => ({ event, sequence: index + 1, correlationId })));
+}

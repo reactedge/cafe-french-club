@@ -216,6 +216,55 @@ journeyTest('rejects arbitrary content and invalid journey identifiers', async (
     }
 });
 
+test('records the evaluation ID and journey correlation ID together on an accepted evaluation', async () => {
+    spans.reset();
+    providerResponse = completion(evaluation);
+    const evaluationId = crypto.randomUUID();
+    const target = evaluationUrl() + '&evaluationId=' + evaluationId;
+    const response = await submit(exercise, target);
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), evaluation);
+    const {attributes} = finishedSpan('listenintent.evaluate', SpanStatusCode.OK);
+    assert.equal(attributes['correlation.id'], correlationId);
+    assert.equal(attributes['journey.event'], 'completed');
+    assert.equal(attributes['evaluation.id'], evaluationId);
+    assert.equal(finishedSpan('listenintent.request', SpanStatusCode.OK).attributes['evaluation.id'], undefined);
+    assert.equal(finishedSpan('listenintent.provider', SpanStatusCode.OK).attributes['evaluation.id'], undefined);
+    const request = calls.at(-1)!;
+    const payload = await request.text();
+    for (const id of [correlationId, evaluationId]) {
+        assert(!request.url.includes(id));
+        assert(!payload.includes(id));
+        assert(!JSON.stringify([...request.headers]).includes(id));
+    }
+});
+
+test('records the evaluation ID without a journey', async () => {
+    spans.reset();
+    providerResponse = completion(evaluation);
+    const evaluationId = crypto.randomUUID();
+    assert.equal((await submit(exercise, url + '?evaluationId=' + evaluationId)).status, 200);
+    const {attributes} = finishedSpan('listenintent.evaluate', SpanStatusCode.OK);
+    assert.equal(attributes['evaluation.id'], evaluationId);
+    assert.equal(attributes['correlation.id'], undefined);
+    assert.equal(attributes['journey.event'], undefined);
+});
+
+test('rejects invalid evaluation IDs without recording them or calling the provider', async () => {
+    const count = calls.length;
+    const repeated = crypto.randomUUID() + '&evaluationId=' + crypto.randomUUID();
+    for (const invalid of ['00000000-0000-1000-8000-000000000000', repeated]) {
+        spans.reset();
+        const response = await submit(exercise, evaluationUrl() + '&evaluationId=' + invalid);
+        assert.equal(response.status, 422);
+        assert.deepEqual(await response.json(), {error: 'Exercice invalide.'});
+        const {attributes} = finishedSpan('listenintent.evaluate', SpanStatusCode.ERROR);
+        assert.equal(attributes['evaluation.id'], undefined);
+        assert.equal(attributes['error.type'], 'invalid_input');
+        assert.equal(calls.length, count);
+    }
+});
+
 test('records evaluation outcome and duration without exposing learner content', async () => {
     for (const accepted of [true, false]) {
         spans.reset();

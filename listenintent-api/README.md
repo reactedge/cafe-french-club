@@ -70,15 +70,11 @@ These spans omit stories, answers, prompts, provider responses and credentials.
 
 ## Learning journeys
 
-The site sends `game-seen` and `game-hidden` to the mounted ListenIntent
-widget when analytics consent allows it. The widget reports these locally as
-`reactedge:activity` events with phase `visibility`. Back keeps the exercise
-mounted for Resume. Exit removes it.
-
-The current widget sends evaluation requests without a correlation ID and
-does not post journey events. Evaluation outcomes are observable in the API,
-but the site cannot yet link those outcomes to card reveals. The following
-metrics apply to clients that supply journey events and correlated evaluations.
+With analytics consent, the first `game-seen` starts a journey. The widget
+keeps one journey ID in memory and sends it as `correlationId` on journey
+events and evaluations. Back pauses the journey and Resume continues it.
+Explicit Exit ends it. The next Play or a page reload starts a fresh journey.
+Without consent, omit journey events and `correlationId` from evaluations.
 
 ### Measuring engagement
 
@@ -108,9 +104,15 @@ A missing exit event does not establish abandonment. Sort milestones by
 integer `sequence` and an allowed `event` name. It returns 204 or 422. Events
 are best effort and do not determine the evaluation result.
 
-Clients may supply a UUIDv4 as the optional `correlationId` query parameter
-on `POST /v1/listenintent/evaluate`. The ID stays out of the exercise and
-OpenAI payload.
+`POST /v1/listenintent/evaluate` accepts two optional UUIDv4 query parameters.
+Use `correlationId` to find the journey through `correlation.id`. Generate a
+fresh `evaluationId` for each submission and reuse it for retries. The API
+records it as `evaluation.id` on `listenintent.evaluate` even when there is
+no journey. Within a journey, count distinct `evaluation.id` values to
+distinguish new submissions from retries.
+
+Malformed or repeated identifiers return HTTP 422 before evaluation. Keep
+both IDs out of the exercise body. The API sends neither ID to the provider.
 
 ### Browser verification
 

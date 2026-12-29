@@ -179,8 +179,8 @@ importers:
         specifier: 1.3.2
         version: 1.3.2(@next/third-parties@16.4.6(next@16.4.6(@babel/core@7.29.16(supports-color@7.2.0))(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0))(react@19.3.0)
       '@reactedge/listenintent':
-        specifier: file:vendor/reactedge-listenintent-eb78e23.tgz
-        version: file:vendor/reactedge-listenintent-eb78e23.tgz(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+        specifier: file:vendor/reactedge-listenintent-6982caf.tgz
+        version: file:vendor/reactedge-listenintent-6982caf.tgz(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@reactedge/megamenu':
         specifier: 2.0.0
         version: 2.0.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -1453,8 +1453,8 @@ packages:
       '@next/third-parties': ^16.4.6
       react: ^19.0.0
 
-  '@reactedge/listenintent@file:vendor/reactedge-listenintent-eb78e23.tgz':
-    resolution: {integrity: sha512-0YTAroiZFp9Hr58jNPZ0vurlu7cPeKFJMorH4iyfBmsUsB8pOIWtF1wTbf70Othk6hC6wWesbt3ZJdQBnIHDVQ==, tarball: file:vendor/reactedge-listenintent-eb78e23.tgz}
+  '@reactedge/listenintent@file:vendor/reactedge-listenintent-6982caf.tgz':
+    resolution: {integrity: sha512-u+Er/zzdd2p64243UKFg1aHxu+AJMqWBMhBbXznMI10kFnk3+7QezhYE4c8WWj9PxTVm43eBrbq38h7/oewREw==, tarball: file:vendor/reactedge-listenintent-6982caf.tgz}
     version: 0.0.1
     peerDependencies:
       react: ^19.2.0
@@ -4928,7 +4928,7 @@ snapshots:
       '@next/third-parties': 16.4.6(next@16.4.6(@babel/core@7.29.16(supports-color@7.2.0))(@types/node@20.19.43)(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
       react: 19.3.0
 
-  '@reactedge/listenintent@file:vendor/reactedge-listenintent-eb78e23.tgz(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+  '@reactedge/listenintent@file:vendor/reactedge-listenintent-6982caf.tgz(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
