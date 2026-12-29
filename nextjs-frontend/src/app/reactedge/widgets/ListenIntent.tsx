@@ -6,14 +6,17 @@ import contract from "../contracts/listenintent/default.json";
 import { widgetApiUrl } from "../runtime";
 import WidgetHost from "../WidgetHost";
 
-function mountListenIntent({ container }: { container: HTMLDivElement }) {
-  const runtime = { integrations: { listenintentApi: { baseUrl: widgetApiUrl() } } };
+type Props = { correlationId?: string };
+
+function mountListenIntent({ container, correlationId }: Props & { container: HTMLDivElement }) {
+  const baseUrl = correlationId ? `${widgetApiUrl()}/journeys/${correlationId}` : widgetApiUrl();
+  const runtime = { integrations: { listenintentApi: { baseUrl } } };
   Widget({ container, contract, runtime, bootstrap: undefined });
 }
 
-export default function ListenIntent() {
+export default function ListenIntent({ correlationId }: Props) {
   return (
-    <WidgetHost widget={mountListenIntent} options={{}} readySelector=".exercise">
+    <WidgetHost widget={mountListenIntent} options={{ correlationId }} readySelector=".exercise">
       <WidgetComponent contract={contract} />
     </WidgetHost>
   );

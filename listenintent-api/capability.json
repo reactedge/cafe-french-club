@@ -78,6 +78,48 @@
           "tests": [
             "records provider interaction and token consumption without exposing sensitive content"
           ]
+        },
+        {
+          "behavior": "Associate each submitted evaluation and its outcome with the originating learning journey.",
+          "tests": [
+            "records evaluation outcome and duration without exposing learner content",
+            "records provider interaction and token consumption without exposing sensitive content",
+            "missing key disables evaluation"
+          ]
+        },
+        {
+          "behavior": "Identify journeys with at least one accepted evaluation, even when practice continues.",
+          "tests": [
+            "records evaluation outcome and duration without exposing learner content"
+          ]
+        }
+      ]
+    },
+    {
+      "operation": "listenintent.journey",
+      "method": "POST",
+      "path": "/v1/listenintent/journey",
+      "capabilities": [
+        {
+          "behavior": "Identify a learning journey when the learner reveals the game card.",
+          "tests": [
+            "records ordered journey events with a correlation ID",
+            "rejects arbitrary content and invalid journey identifiers"
+          ]
+        },
+        {
+          "behavior": "Record the learner's progression through the game using the same journey identifier.",
+          "tests": [
+            "records ordered journey events with a correlation ID",
+            "rejects arbitrary content and invalid journey identifiers"
+          ]
+        },
+        {
+          "behavior": "Distinguish leaving without playing, leaving before submitting and leaving after submitting without exposing learner content.",
+          "tests": [
+            "records ordered journey events with a correlation ID",
+            "rejects arbitrary content and invalid journey identifiers"
+          ]
         }
       ]
     }

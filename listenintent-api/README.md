@@ -13,7 +13,7 @@ run `npm start`. Keep this secret out of the browser and the widget contract.
 `OPENAI_MODEL` defaults to `gpt-4o-mini` and must support JSON mode.
 
 The server listens on 127.0.0.1 with `PORT` defaulting to 8035. The frontend
-forwards `/api/v1/listenintent/evaluate` to this service. If you change the port,
+forwards evaluation and journey requests to this service. If you change the port,
 set `LISTENINTENT_API_PORT` to match before starting or building Next.js.
 For direct cross-origin clients, set `FRONTEND_URL` to a comma-separated
 list of allowed browser origins. It defaults to `http://localhost:3000`.
@@ -23,7 +23,7 @@ list of allowed browser origins. It defaults to `http://localhost:3000`.
 Set `OPENAI_API_KEY` in `/var/www/french-tutor/listenintent-api/.env` on the
 deployment server before publishing. The release workflow preserves this file,
 starts or restarts the service with PM2 and checks its status without calling
-OpenAI. The service limits requests to 30 per minute per connecting IP.
+OpenAI. The service limits journey events to 300 per minute and other requests to 30 per minute per connecting IP.
 Proxied users share the loopback limit. Configure spending limits and access
 controls at the public gateway before enabling paid feedback.
 
@@ -67,3 +67,54 @@ The service exports traces to `/v1/traces`. Filter by `OTEL_SERVICE_NAME`
   the model, duration, status and input and output token counts when available.
 
 These spans omit stories, answers, prompts, provider responses and credentials.
+
+## Learning journeys
+
+Journey tracking starts only if the learner has accepted analytics before
+opening the game. With no consent the game uses the original evaluation URL
+and sends no journey events. Withdrawing consent reloads the document to
+discard the active ID and stop analytics.
+
+### Measuring engagement
+
+Count distinct `correlation.id` values for each `journey.event` below. Use
+`revealed` as the denominator for engagement rates. Follow the same IDs across
+the reporting window so that retries and subsequent stories count only once.
+
+| Question | Event | Span |
+| --- | --- | --- |
+| How many journeys began? | `revealed` | `listenintent.journey` |
+| How many reached a first interaction? | `started` | `listenintent.journey` |
+| How many reached submission? | `submitted` | `listenintent.journey` |
+| Which journeys had at least one accepted answer? | `completed` | `listenintent.evaluate` |
+| Which journeys explicitly ended without playing? | `exited_unplayed` | `listenintent.journey` |
+| Which ended after interaction but before submission? | `exited_before_submission` | `listenintent.journey` |
+| Which ended after a submission? | `exited_after_submission` | `listenintent.journey` |
+
+A learner can have multiple journeys. Success is a milestone. The API marks
+each accepted evaluation and keeps the same ID through further practice.
+A subsequent rejection or error does not undo an earlier success. Filter
+`evaluation.outcome` to distinguish rejected answers from service failures.
+
+Back before play ends the journey. During play, Back records `paused` and
+Resume records `resumed`. Exit game ends the journey. Opening a new game after
+exit generates a fresh ID. A missing exit event does not establish abandonment.
+Sort browser milestones by `journey.sequence` to see level and story changes,
+pauses and submissions in order. The browser sends no per-keystroke events.
+
+`POST /v1/listenintent/journey` accepts only a UUIDv4 `correlationId`, a positive
+integer `sequence` and an allowed `event` name. It returns 204 or 422. Events
+are best effort and do not determine the evaluation result.
+
+The widget accepts only a base URL. Next.js rewrites
+`/api/journeys/:correlationId/v1/listenintent/evaluate` to the evaluation
+endpoint with an optional `correlationId` query parameter. The ID stays out of
+the exercise and OpenAI payload. The original evaluation URL still works.
+
+### Browser verification
+
+In `nextjs-frontend`, run `pnpm exec playwright install chromium`, then
+`LISTENINTENT_API_PORT=18035 pnpm build` and
+`pnpm start -H 127.0.0.1 -p 13035`. In a second terminal in that directory,
+run `node --test e2e/listenintent.browser.mjs`. The test serves mock responses
+on port 18035 and exercises the real widget through the production proxy.

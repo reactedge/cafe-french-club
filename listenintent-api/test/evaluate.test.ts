@@ -11,6 +11,10 @@ import {config} from '../src/config';
 import {initialiseApp} from '../src/lib/initilisers';
 
 const evaluatePath = '/v1/listenintent/evaluate';
+const journeyPath = '/v1/listenintent/journey';
+const journeyTest = capabilityTest('listenintent.journey', 'POST', journeyPath);
+const correlationId = crypto.randomUUID();
+const evaluationUrl = () => url + '?correlationId=' + correlationId;
 const statusPath = '/listenintent/status';
 const test = capabilityTest('listenintent.evaluate', 'POST', evaluatePath);
 const statusTest = capabilityTest('listenintent.status', 'GET', statusPath);
@@ -57,8 +61,8 @@ after(async () => {
     await provider.shutdown();
 });
 
-function submit(body: unknown) {
-    return fetch(url, {
+function submit(body: unknown, target = url) {
+    return fetch(target, {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify(body)
@@ -115,6 +119,10 @@ test('returns coaching even for an unsuccessful attempt', async () => {
 
 test('rejects invalid input without calling the provider', async () => {
     const count = calls.length;
+    spans.reset();
+    assert.equal((await submit(exercise, url + '?correlationId=secret')).status, 422);
+    finishedSpan('listenintent.request', SpanStatusCode.ERROR);
+    assert.equal(finishedSpan('listenintent.evaluate', SpanStatusCode.ERROR).attributes['correlation.id'], undefined);
     for (const invalid of [
         {story: 'a\nb'}, {story: 'a\n \nb'}, {story: 'a\nb\nc\nd\ne\nf'},
         {story: 'a\nb\n' + 'c'.repeat(1200)}, {answer: ' '}, {answer: 'x'.repeat(601)},
@@ -164,26 +172,60 @@ function finishedSpan(name: string, code: SpanStatusCode) {
     assert.equal(span.status.code, code);
     assert(span.duration[0] > 0 || span.duration[1] > 0);
     const recorded = JSON.stringify([span.attributes, span.status, span.events]);
-    assert.doesNotMatch(recorded, /Luc|Que ressens|dummy|secret|painPoints|feedback|story|answer|Accepte le choix|Refuse tout conseil/);
+    assert.doesNotMatch(recorded, /Luc|Que ressens|dummy|secret|painPoints|feedback|\bstory\b|answer|Accepte le choix|Refuse tout conseil/);
     return span;
 }
+
+journeyTest('records ordered journey events with a correlation ID', async () => {
+    const count = calls.length;
+    const target = new URL(journeyPath, url).href;
+    const events = ['revealed', 'started', 'level_changed', 'story_changed', 'submitted',
+        'paused', 'resumed', 'exited_unplayed', 'exited_before_submission', 'exited_after_submission'];
+    for (const [index, event] of events.entries()) {
+        spans.reset();
+        const sequence = index + 1;
+        assert.equal((await submit({correlationId, sequence, event}, target)).status, 204);
+        const {attributes} = finishedSpan('listenintent.journey', SpanStatusCode.OK);
+        assert.equal(attributes['correlation.id'], correlationId);
+        assert.equal(attributes['journey.event'], event);
+        assert.equal(attributes['journey.sequence'], sequence);
+    }
+    assert.equal(calls.length, count);
+});
+
+journeyTest('rejects arbitrary content and invalid journey identifiers', async () => {
+    const target = new URL(journeyPath, url).href;
+    for (const invalid of [{event: 'completed'}, {event: 'secret'}, {answer: 'secret'}, {sequence: -1}, {correlationId: 'secret'}]) {
+        spans.reset();
+        assert.equal((await submit({correlationId, sequence: 1, event: 'revealed', ...invalid}, target)).status, 422);
+        const {attributes} = finishedSpan('listenintent.journey', SpanStatusCode.ERROR);
+        assert.equal(attributes['journey.event'], undefined);
+    }
+});
 
 test('records evaluation outcome and duration without exposing learner content', async () => {
     for (const accepted of [true, false]) {
         spans.reset();
         providerResponse = completion({...evaluation, accepted});
-        assert.equal((await submit(exercise)).status, 200);
+        assert.equal((await submit(exercise, evaluationUrl())).status, 200);
         const {attributes} = finishedSpan('listenintent.evaluate', SpanStatusCode.OK);
+        assert.equal(attributes['correlation.id'], correlationId);
+        assert.equal(attributes['journey.event'], accepted ? 'completed' : undefined);
         assert.equal(attributes['evaluation.level'], exercise.level);
         assert.equal(attributes['evaluation.outcome'], accepted ? 'accepted' : 'rejected');
         assert.equal(attributes['error.type'], undefined);
         const child = finishedSpan('listenintent.provider', SpanStatusCode.OK);
+        assert.equal(child.attributes['correlation.id'], correlationId);
+        const request = calls.at(-1)!;
+        assert(!request.url.includes(correlationId));
+        assert(!(await request.text()).includes(correlationId));
         assert.equal(child.attributes['gen_ai.usage.input_tokens'], undefined);
         assert.equal(child.attributes['gen_ai.usage.output_tokens'], undefined);
     }
     spans.reset();
-    assert.equal((await submit({...exercise, level: 'secret'})).status, 422);
+    assert.equal((await submit({...exercise, level: 'secret'}, evaluationUrl())).status, 422);
     const {attributes} = finishedSpan('listenintent.evaluate', SpanStatusCode.ERROR);
+    assert.equal(attributes['correlation.id'], correlationId);
     assert.equal(attributes['evaluation.level'], undefined);
     assert.equal(attributes['evaluation.outcome'], 'error');
     assert.equal(attributes['error.type'], 'invalid_input');
@@ -192,7 +234,7 @@ test('records evaluation outcome and duration without exposing learner content',
 test('records provider interaction and token consumption without exposing sensitive content', async () => {
     spans.reset();
     providerResponse = completion(evaluation, {prompt_tokens: 123, completion_tokens: 42});
-    assert.equal((await submit(exercise)).status, 200);
+    assert.equal((await submit(exercise, evaluationUrl())).status, 200);
     const route = finishedSpan('listenintent.evaluate', SpanStatusCode.OK);
     const child = finishedSpan('listenintent.provider', SpanStatusCode.OK);
     assert.equal(child.parentSpanContext?.spanId, route.spanContext().spanId);
@@ -202,9 +244,10 @@ test('records provider interaction and token consumption without exposing sensit
 
     spans.reset();
     providerResponse = new Response('secret', {status: 500});
-    assert.equal((await submit(exercise)).status, 502);
+    assert.equal((await submit(exercise, evaluationUrl())).status, 502);
     finishedSpan('listenintent.provider', SpanStatusCode.ERROR);
     const failure = finishedSpan('listenintent.evaluate', SpanStatusCode.ERROR);
+    assert.equal(failure.attributes['correlation.id'], correlationId);
     assert.equal(failure.attributes['error.type'], 'provider_error');
 });
 
@@ -212,8 +255,9 @@ test('missing key disables evaluation', async () => {
     spans.reset();
     config.openai.apiKey = '';
     const count = calls.length;
-    assert.equal((await submit(exercise)).status, 503);
+    assert.equal((await submit(exercise, evaluationUrl())).status, 503);
     const failure = finishedSpan('listenintent.evaluate', SpanStatusCode.ERROR);
+    assert.equal(failure.attributes['correlation.id'], correlationId);
     assert.equal(failure.attributes['error.type'], 'missing_key');
     assert.equal(calls.length, count);
 });
