@@ -21,7 +21,7 @@
 
 .reactedge-usp .usp-item__text {
   color: var(--accent-foreground);
-  font-family: inherit;
+  font-family: var(--font-geist-sans), sans-serif;
   font-size: 1.3rem;
 }
 
@@ -41,7 +41,7 @@
 
 .reactedge-megamenu .parent-label {
   color: #233F78 !important;
-  font-family: inherit;
+  font-family: var(--font-geist-sans), sans-serif;
 }
 
 @media (769px <= width < 960px) {
